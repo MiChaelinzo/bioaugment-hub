@@ -57,6 +57,7 @@ function App() {
   const [showDetailDialog, setShowDetailDialog] = useState(false)
   const [showLogDialog, setShowLogDialog] = useState(false)
   const [selectedAugmentation, setSelectedAugmentation] = useState<Augmentation | null>(null)
+  const [libraryFilter, setLibraryFilter] = useState<AugmentationType | 'all'>('all')
 
   const [newAug, setNewAug] = useState({
     name: '',
@@ -189,6 +190,116 @@ function App() {
       rating: 4.6,
       userCount: 3421,
     },
+    {
+      id: '5',
+      name: 'Mantis Blades System',
+      type: 'combat',
+      description: 'Retractable blade implants integrated into forearm cyberware. Military-grade monofilament edges with thermal coating. Inspired by Cyberpunk 2077 mantis blade technology.',
+      benefits: ['Devastating melee combat capability', 'Instant deployment', 'Self-sharpening edges', 'Integrated neural targeting'],
+      risks: ['Invasive surgery required', 'Regular maintenance needed', 'Potential rejection', 'Legal restrictions in most jurisdictions'],
+      rating: 4.9,
+      userCount: 8956,
+    },
+    {
+      id: '6',
+      name: 'Kiroshi Optics Mk.4',
+      type: 'sensory',
+      description: 'Advanced ocular cyberware providing AR overlay, telescopic zoom, thermal/night vision, and threat analysis. Based on Cyberpunk 2077 Kiroshi technology.',
+      benefits: ['Real-time AR information overlay', '12x optical zoom', 'Multiple vision modes', 'Threat detection and analysis', 'Facial recognition'],
+      risks: ['Eye socket modification required', 'Potential visual glitches', 'Battery dependency', 'Hacking vulnerability'],
+      rating: 4.7,
+      userCount: 15432,
+    },
+    {
+      id: '7',
+      name: 'Sarif Industries Typhoon System',
+      type: 'combat',
+      description: 'Explosive projectile launcher embedded in torso cyberware. Deploys ball bearings in 360-degree pattern. From Deus Ex series.',
+      benefits: ['360-degree defensive capability', 'Instant crowd control', 'Non-lethal mode available', 'Multiple ammo types'],
+      risks: ['Extensive torso modification', 'High energy consumption', 'Collateral damage risk', 'Strictly regulated'],
+      rating: 4.4,
+      userCount: 3287,
+    },
+    {
+      id: '8',
+      name: 'Smart Link Targeting Suite',
+      type: 'neural',
+      description: 'Neural processor linking visual cortex to weapon systems for enhanced accuracy. Calculates trajectory, wind, and target movement in real-time.',
+      benefits: ['Perfect weapon-to-eye coordination', 'Predictive targeting', 'No training required', 'Works with all smart weapons'],
+      risks: ['Neural pathway modification', 'Sensory overload', 'Dependence on compatible weapons', 'Military-only in some regions'],
+      rating: 4.8,
+      userCount: 12654,
+    },
+    {
+      id: '9',
+      name: 'Optical Camo System',
+      type: 'stealth',
+      description: 'Full-body active camouflage using photoreactive panels and thermal masking. Advanced stealth technology from Deus Ex.',
+      benefits: ['Near-total invisibility', 'Thermal signature masking', 'Silent operation', 'Quick activation'],
+      risks: ['Extreme power draw', 'Disrupted by EMP', 'Expensive maintenance', 'Illegal in civilian use'],
+      rating: 4.6,
+      userCount: 4521,
+    },
+    {
+      id: '10',
+      name: 'Gorilla Arms v3.0',
+      type: 'physical',
+      description: 'Pneumatic-enhanced arm cyberware providing superhuman strength. Can punch through walls and lift vehicles. Cyberpunk 2077 classic.',
+      benefits: ['10x normal human strength', 'Enhanced grip force', 'Shock absorption', 'Force multiplier for melee'],
+      risks: ['Full arm replacement needed', 'High power consumption', 'Structural stress on skeleton', 'Social stigma'],
+      rating: 4.7,
+      userCount: 11234,
+    },
+    {
+      id: '11',
+      name: 'Synapse Accelerator',
+      type: 'neural',
+      description: 'Neural augmentation providing bullet-time perception and enhanced reaction speed. Slows perceived time during combat. Inspired by Sandevistan from Cyberpunk.',
+      benefits: ['Extreme reaction time', 'Slow-motion perception', 'Combat advantage', 'Enhanced reflexes'],
+      risks: ['Neural strain', 'Temporal disorientation', 'Cyberpsychosis risk', 'Addiction potential'],
+      rating: 4.9,
+      userCount: 9876,
+    },
+    {
+      id: '12',
+      name: 'Social Enhancer Implant',
+      type: 'social',
+      description: 'Pheromone dispenser and micro-expression analyzer for enhanced social manipulation and persuasion. Deus Ex CASIE augmentation.',
+      benefits: ['Read micro-expressions', 'Enhanced persuasion', 'Pheromone control', 'Stress level detection'],
+      risks: ['Ethical concerns', 'Detection by scanners', 'Social dependency', 'Trust issues'],
+      rating: 4.3,
+      userCount: 6543,
+    },
+    {
+      id: '13',
+      name: 'Reinforced Exoskeleton',
+      type: 'cybernetic',
+      description: 'Subdermal armor plating and reinforced skeleton providing extreme durability. Military-grade protection system.',
+      benefits: ['Bulletproof skin', 'Enhanced bone density', 'Impact resistance', 'Toxin filtration'],
+      risks: ['Loss of natural sensation', 'Weight increase', 'MRI incompatibility', 'Expensive upkeep'],
+      rating: 4.6,
+      userCount: 7890,
+    },
+    {
+      id: '14',
+      name: 'Icarus Landing System',
+      type: 'cybernetic',
+      description: 'Leg cyberware enabling superhuman jumping and safe falling from any height. Absorbs impact through pneumatic dampeners. Deus Ex augmentation.',
+      benefits: ['Jump 3x normal height', 'Survive any fall', 'Enhanced mobility', 'Silent landing'],
+      risks: ['Leg replacement required', 'Calibration needed', 'Power management', 'Balance adjustment period'],
+      rating: 4.5,
+      userCount: 5678,
+    },
+    {
+      id: '15',
+      name: 'Monowire Whip System',
+      type: 'combat',
+      description: 'Retractable monofilament wire weapon with neural control. Can slice through nearly anything. Cyberpunk 2077 weapon system.',
+      benefits: ['Extreme cutting power', 'Variable length', 'Neural targeting', 'Quickhack delivery'],
+      risks: ['Self-injury risk', 'Complex neural link', 'Illegal in many areas', 'High skill requirement'],
+      rating: 4.8,
+      userCount: 6789,
+    },
   ]
 
   return (
@@ -283,52 +394,99 @@ function App() {
 
             <TabsContent value="library" className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Augmentation Library</h2>
-                <p className="text-muted-foreground mb-6">Explore and discover enhancement protocols</p>
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-foreground mb-2">Augmentation Library</h2>
+                    <p className="text-muted-foreground">Explore cutting-edge enhancement technologies</p>
+                  </div>
+                  <Select value={libraryFilter} onValueChange={(value) => setLibraryFilter(value as AugmentationType | 'all')}>
+                    <SelectTrigger className="w-[200px] bg-card border-primary/30">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="combat">Combat</SelectItem>
+                      <SelectItem value="cybernetic">Cybernetic</SelectItem>
+                      <SelectItem value="neural">Neural</SelectItem>
+                      <SelectItem value="sensory">Sensory</SelectItem>
+                      <SelectItem value="physical">Physical</SelectItem>
+                      <SelectItem value="stealth">Stealth</SelectItem>
+                      <SelectItem value="social">Social</SelectItem>
+                      <SelectItem value="genetic">Genetic</SelectItem>
+                      <SelectItem value="pharmaceutical">Pharmaceutical</SelectItem>
+                      <SelectItem value="bionic">Bionic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {library.map((item) => (
+                  {library
+                    .filter(item => libraryFilter === 'all' || item.type === libraryFilter)
+                    .map((item) => (
                     <motion.div
                       key={item.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="p-6 border border-border bg-card rounded-xl hover:border-primary/50 transition-all duration-300"
+                      className="relative p-6 border border-border bg-card rounded-xl hover:border-primary/50 transition-all duration-300 overflow-hidden group"
                     >
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <h3 className="text-xl font-semibold text-foreground">{item.name}</h3>
-                          <p className="text-sm text-muted-foreground capitalize">{item.type}</p>
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-16 translate-x-16 group-hover:bg-accent/10 transition-colors duration-500" />
+                      
+                      <div className="relative z-10">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:glow-effect transition-all duration-300">
+                              <AugmentationIcon type={item.type} size={28} />
+                            </div>
+                            <div>
+                              <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">{item.name}</h3>
+                              <p className="text-sm text-muted-foreground capitalize">{item.type}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-bold text-primary font-mono">{item.rating}</div>
+                            <div className="text-xs text-muted-foreground">{item.userCount.toLocaleString()} users</div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-primary font-mono">{item.rating}</div>
-                          <div className="text-xs text-muted-foreground">{item.userCount} users</div>
+                        
+                        <p className="text-foreground/80 mb-4 text-sm">{item.description}</p>
+                        
+                        <div className="space-y-3">
+                          <div>
+                            <h4 className="text-sm font-semibold text-accent mb-2 flex items-center gap-2">
+                              <Plus size={14} weight="bold" />
+                              Benefits
+                            </h4>
+                            <ul className="text-xs text-foreground/70 space-y-1">
+                              {item.benefits.map((benefit, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="text-accent mt-0.5">▸</span>
+                                  {benefit}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-semibold text-destructive mb-2 flex items-center gap-2">
+                              <span className="text-destructive">⚠</span>
+                              Risks
+                            </h4>
+                            <ul className="text-xs text-muted-foreground space-y-1">
+                              {item.risks.map((risk, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="text-destructive/70 mt-0.5">▸</span>
+                                  {risk}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         </div>
+                        
+                        <Button className="w-full mt-4 border-accent/30 hover:bg-accent/10 hover:border-accent glow-accent" variant="outline">
+                          <Plus size={16} weight="bold" className="mr-2" />
+                          Add to My Augmentations
+                        </Button>
                       </div>
-                      
-                      <p className="text-foreground/80 mb-4 text-sm">{item.description}</p>
-                      
-                      <div className="space-y-3">
-                        <div>
-                          <h4 className="text-sm font-semibold text-accent mb-1">Benefits</h4>
-                          <ul className="text-xs text-muted-foreground space-y-1">
-                            {item.benefits.map((benefit, i) => (
-                              <li key={i}>• {benefit}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-semibold text-destructive mb-1">Risks</h4>
-                          <ul className="text-xs text-muted-foreground space-y-1">
-                            {item.risks.map((risk, i) => (
-                              <li key={i}>• {risk}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                      
-                      <Button className="w-full mt-4 border-accent/30 hover:bg-accent/10 hover:border-accent" variant="outline">
-                        Add to My Augmentations
-                      </Button>
                     </motion.div>
                   ))}
                 </div>
@@ -424,6 +582,11 @@ function App() {
                   <SelectItem value="genetic">Genetic</SelectItem>
                   <SelectItem value="bionic">Bionic</SelectItem>
                   <SelectItem value="pharmaceutical">Pharmaceutical</SelectItem>
+                  <SelectItem value="cybernetic">Cybernetic</SelectItem>
+                  <SelectItem value="neural">Neural</SelectItem>
+                  <SelectItem value="combat">Combat</SelectItem>
+                  <SelectItem value="stealth">Stealth</SelectItem>
+                  <SelectItem value="social">Social</SelectItem>
                 </SelectContent>
               </Select>
             </div>

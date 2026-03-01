@@ -1,4 +1,4 @@
-export type AugmentationType = 'cognitive' | 'physical' | 'sensory' | 'genetic' | 'bionic' | 'pharmaceutical'
+export type AugmentationType = 'cognitive' | 'physical' | 'sensory' | 'genetic' | 'bionic' | 'pharmaceutical' | 'cybernetic' | 'neural' | 'combat' | 'stealth' | 'social'
 
 export type AugmentationStatus = 'active' | 'monitoring' | 'planned' | 'archived'
 

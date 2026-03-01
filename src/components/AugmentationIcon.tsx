@@ -1,4 +1,4 @@
-import { Brain, Lightning, Eye, Heart, Atom, Robot } from '@phosphor-icons/react'
+import { Brain, Lightning, Eye, Heart, Atom, Robot, Cpu, Broadcast, Sword, Ghost, Users } from '@phosphor-icons/react'
 import { AugmentationType } from '@/lib/types'
 
 interface AugmentationIconProps {
@@ -23,6 +23,16 @@ export function AugmentationIcon({ type, size = 24, className }: AugmentationIco
       return <Robot {...iconProps} />
     case 'pharmaceutical':
       return <Heart {...iconProps} />
+    case 'cybernetic':
+      return <Broadcast {...iconProps} />
+    case 'neural':
+      return <Cpu {...iconProps} />
+    case 'combat':
+      return <Sword {...iconProps} />
+    case 'stealth':
+      return <Ghost {...iconProps} />
+    case 'social':
+      return <Users {...iconProps} />
     default:
       return <Brain {...iconProps} />
   }
