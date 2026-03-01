@@ -570,6 +570,7 @@ function App() {
                       <AugmentationCard
                         key={aug.id}
                         augmentation={aug}
+                        allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
                       />
@@ -705,6 +706,7 @@ function App() {
                       <AugmentationCard
                         key={aug.id}
                         augmentation={aug}
+                        allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
                       />
@@ -725,6 +727,7 @@ function App() {
                       <AugmentationCard
                         key={aug.id}
                         augmentation={aug}
+                        allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
                       />

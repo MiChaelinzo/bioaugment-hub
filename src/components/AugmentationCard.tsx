@@ -2,13 +2,16 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { AugmentationIcon } from './AugmentationIcon'
-import { ChartLine, Plus } from '@phosphor-icons/react'
+import { ChartLine, Plus, Warning, CheckCircle, Info } from '@phosphor-icons/react'
 import { Augmentation, AugmentationStatus } from '@/lib/types'
+import { checkAugmentationCompatibility, getCompatibilityColor, getCompatibilityBgColor, getCompatibilityLabel } from '@/lib/compatibility'
 import { motion } from 'framer-motion'
 
 interface AugmentationCardProps {
   augmentation: Augmentation
+  allAugmentations: Augmentation[]
   onView: (id: string) => void
   onLog: (id: string) => void
 }
@@ -20,8 +23,22 @@ const statusConfig: Record<AugmentationStatus, { label: string; className: strin
   archived: { label: 'Archived', className: 'bg-secondary text-secondary-foreground' },
 }
 
-export function AugmentationCard({ augmentation, onView, onLog }: AugmentationCardProps) {
+export function AugmentationCard({ augmentation, allAugmentations, onView, onLog }: AugmentationCardProps) {
   const statusInfo = statusConfig[augmentation.status]
+  const compatibilityStatus = checkAugmentationCompatibility(augmentation, allAugmentations)
+
+  const getCompatibilityIcon = () => {
+    switch (compatibilityStatus.highestSeverity) {
+      case 'critical':
+        return <Warning size={20} weight="fill" className={getCompatibilityColor('critical')} />
+      case 'warning':
+        return <Warning size={20} weight="fill" className={getCompatibilityColor('warning')} />
+      case 'info':
+        return <Info size={20} weight="fill" className={getCompatibilityColor('info')} />
+      default:
+        return <CheckCircle size={20} weight="fill" className={getCompatibilityColor('none')} />
+    }
+  }
 
   return (
     <motion.div
@@ -46,9 +63,49 @@ export function AugmentationCard({ augmentation, onView, onLog }: AugmentationCa
                 <p className="text-sm text-muted-foreground capitalize">{augmentation.type}</p>
               </div>
             </div>
-            <Badge className={statusInfo.className}>
-              {statusInfo.label}
-            </Badge>
+            <div className="flex flex-col gap-2 items-end">
+              <Badge className={statusInfo.className}>
+                {statusInfo.label}
+              </Badge>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-md border ${getCompatibilityBgColor(compatibilityStatus.highestSeverity)}`}>
+                      {getCompatibilityIcon()}
+                      <span className={`text-xs font-medium ${getCompatibilityColor(compatibilityStatus.highestSeverity)}`}>
+                        {compatibilityStatus.hasConflicts ? compatibilityStatus.conflictCount : '✓'}
+                      </span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="left" className="max-w-xs bg-card border-border">
+                    <div className="space-y-2">
+                      <p className="font-semibold text-sm">
+                        {getCompatibilityLabel(compatibilityStatus.highestSeverity)}
+                      </p>
+                      {compatibilityStatus.hasConflicts ? (
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground">
+                            Conflicts detected with:
+                          </p>
+                          <ul className="text-xs space-y-1">
+                            {compatibilityStatus.conflictingAugmentations.map((conflict) => (
+                              <li key={conflict.id} className="flex items-start gap-1">
+                                <span className={getCompatibilityColor(conflict.severity)}>▸</span>
+                                <span>{conflict.name}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          No compatibility issues detected with active augmentations
+                        </p>
+                      )}
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
 
           <p className="text-foreground/80 mb-4 text-sm line-clamp-2">{augmentation.description}</p>
