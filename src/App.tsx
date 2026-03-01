@@ -9,16 +9,47 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AugmentationCard } from '@/components/AugmentationCard'
+import { AugmentationIcon } from '@/components/AugmentationIcon'
 import { AIAssistant } from '@/components/AIAssistant'
 import { Plus, Sparkle, ChatCircle, Books } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem } from '@/lib/types'
 import { motion } from 'framer-motion'
 
 function App() {
-  const [augmentations, setAugmentations] = useKV<Augmentation[]>('augmentations', [])
+  const [augmentations, setAugmentations] = useKV<Augmentation[]>('augmentations', [
+    {
+      id: 'demo-1',
+      name: 'Morning Nootropic Stack',
+      type: 'pharmaceutical',
+      status: 'active',
+      description: 'Daily cognitive enhancement protocol combining L-Theanine (200mg), Caffeine (100mg), and Bacopa Monnieri (300mg) for improved focus, reduced anxiety, and enhanced memory consolidation. Taken with breakfast.',
+      startDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+      lastUpdated: new Date().toISOString(),
+      effectiveness: 78,
+      notes: 'Week 2: Noticing significant improvements in morning focus and sustained attention during deep work sessions. Sleep quality remains stable.',
+      metrics: [
+        {
+          id: 'm1',
+          augmentationId: 'demo-1',
+          date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+          value: 65,
+          notes: 'Week 1: Initial adaptation period, mild headaches resolved after day 3'
+        },
+        {
+          id: 'm2',
+          augmentationId: 'demo-1',
+          date: new Date().toISOString(),
+          value: 78,
+          notes: 'Week 2: Focus significantly improved, no side effects'
+        }
+      ]
+    }
+  ])
   const [activeTab, setActiveTab] = useState('dashboard')
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [showChatDialog, setShowChatDialog] = useState(false)
+  const [showDetailDialog, setShowDetailDialog] = useState(false)
+  const [showLogDialog, setShowLogDialog] = useState(false)
   const [selectedAugmentation, setSelectedAugmentation] = useState<Augmentation | null>(null)
 
   const [newAug, setNewAug] = useState({
@@ -26,6 +57,11 @@ function App() {
     type: 'cognitive' as AugmentationType,
     description: '',
     effectiveness: 50,
+  })
+
+  const [logData, setLogData] = useState({
+    effectiveness: 50,
+    notes: '',
   })
 
   const handleAddAugmentation = () => {
@@ -56,11 +92,47 @@ function App() {
     const aug = (augmentations || []).find(a => a.id === id)
     if (aug) {
       setSelectedAugmentation(aug)
+      setShowDetailDialog(true)
     }
   }
 
   const handleLogProgress = (id: string) => {
-    toast.info('Progress logging feature - Coming soon!')
+    const aug = (augmentations || []).find(a => a.id === id)
+    if (aug) {
+      setSelectedAugmentation(aug)
+      setLogData({ effectiveness: aug.effectiveness, notes: '' })
+      setShowLogDialog(true)
+    }
+  }
+
+  const handleSubmitLog = () => {
+    if (!selectedAugmentation) return
+
+    const newMetric = {
+      id: Date.now().toString(),
+      augmentationId: selectedAugmentation.id,
+      date: new Date().toISOString(),
+      value: logData.effectiveness,
+      notes: logData.notes,
+    }
+
+    setAugmentations(current => 
+      (current || []).map(aug => 
+        aug.id === selectedAugmentation.id
+          ? {
+              ...aug,
+              effectiveness: logData.effectiveness,
+              lastUpdated: new Date().toISOString(),
+              metrics: [...(aug.metrics || []), newMetric],
+              notes: logData.notes || aug.notes,
+            }
+          : aug
+      )
+    )
+
+    toast.success('Progress logged successfully!')
+    setShowLogDialog(false)
+    setLogData({ effectiveness: 50, notes: '' })
   }
 
   const filteredAugmentations = (augmentations || []).filter(aug => {
@@ -362,7 +434,114 @@ function App() {
 
       <Dialog open={showChatDialog} onOpenChange={setShowChatDialog}>
         <DialogContent className="max-w-3xl h-[80vh] p-0 bg-transparent border-none">
-          <AIAssistant />
+          <AIAssistant augmentations={augmentations || []} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
+        <DialogContent className="max-w-2xl bg-card border-primary/30">
+          {selectedAugmentation && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-2xl flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                    <AugmentationIcon type={selectedAugmentation.type} size={32} />
+                  </div>
+                  {selectedAugmentation.name}
+                </DialogTitle>
+                <DialogDescription className="capitalize">
+                  {selectedAugmentation.type} Enhancement
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6">
+                <div>
+                  <h4 className="font-semibold mb-2 text-foreground">Description</h4>
+                  <p className="text-foreground/80">{selectedAugmentation.description}</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                    <div className="text-sm text-muted-foreground mb-1">Status</div>
+                    <div className="text-lg font-semibold capitalize text-foreground">{selectedAugmentation.status}</div>
+                  </div>
+                  <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                    <div className="text-sm text-muted-foreground mb-1">Effectiveness</div>
+                    <div className="text-lg font-semibold font-mono text-primary">{selectedAugmentation.effectiveness}%</div>
+                  </div>
+                  <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                    <div className="text-sm text-muted-foreground mb-1">Start Date</div>
+                    <div className="text-sm font-medium text-foreground">{new Date(selectedAugmentation.startDate).toLocaleDateString()}</div>
+                  </div>
+                  <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                    <div className="text-sm text-muted-foreground mb-1">Last Updated</div>
+                    <div className="text-sm font-medium text-foreground">{new Date(selectedAugmentation.lastUpdated).toLocaleDateString()}</div>
+                  </div>
+                </div>
+
+                {selectedAugmentation.notes && (
+                  <div>
+                    <h4 className="font-semibold mb-2 text-foreground">Latest Notes</h4>
+                    <p className="text-foreground/80 text-sm p-3 bg-secondary/30 rounded-lg border border-border">
+                      {selectedAugmentation.notes}
+                    </p>
+                  </div>
+                )}
+
+                {selectedAugmentation.metrics && selectedAugmentation.metrics.length > 0 && (
+                  <div>
+                    <h4 className="font-semibold mb-2 text-foreground">Progress History</h4>
+                    <div className="space-y-2">
+                      {selectedAugmentation.metrics.map((metric) => (
+                        <div key={metric.id} className="p-3 bg-secondary/30 rounded-lg border border-border">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm text-muted-foreground">{new Date(metric.date).toLocaleDateString()}</span>
+                            <span className="font-mono font-semibold text-primary">{metric.value}%</span>
+                          </div>
+                          {metric.notes && <p className="text-sm text-foreground/80">{metric.notes}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showLogDialog} onOpenChange={setShowLogDialog}>
+        <DialogContent className="bg-card border-primary/30">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Log Progress</DialogTitle>
+            <DialogDescription>Track effectiveness and add notes</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="log-effectiveness">Current Effectiveness: {logData.effectiveness}%</Label>
+              <input
+                id="log-effectiveness"
+                type="range"
+                min="0"
+                max="100"
+                value={logData.effectiveness}
+                onChange={(e) => setLogData(prev => ({ ...prev, effectiveness: parseInt(e.target.value) }))}
+                className="w-full mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="log-notes">Progress Notes</Label>
+              <Textarea
+                id="log-notes"
+                value={logData.notes}
+                onChange={(e) => setLogData(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="How are you feeling? Any observations or side effects?"
+                className="bg-background border-input min-h-[120px]"
+              />
+            </div>
+            <Button onClick={handleSubmitLog} className="w-full bg-primary hover:bg-primary/90 glow-effect">
+              Save Progress
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

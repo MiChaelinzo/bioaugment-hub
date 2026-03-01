@@ -4,19 +4,20 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sparkle, PaperPlaneRight } from '@phosphor-icons/react'
-import { ChatMessage } from '@/lib/types'
+import { ChatMessage, Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface AIAssistantProps {
   onClose?: () => void
+  augmentations?: Augmentation[]
 }
 
-export function AIAssistant({ onClose }: AIAssistantProps) {
+export function AIAssistant({ onClose, augmentations = [] }: AIAssistantProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       role: 'assistant',
-      content: 'Welcome to BioAugment AI! I\'m your transhumanist enhancement assistant powered by Amazon Nova. I can help you analyze augmentations, create protocols, and answer questions about human enhancement. How can I assist your journey toward transcendence?',
+      content: 'Welcome to BioAugment AI! I\'m your transhumanist enhancement assistant. I can help you analyze augmentations, track progress, create protocols, and answer questions about human enhancement. How can I assist your journey toward transcendence?',
       timestamp: new Date().toISOString(),
     }
   ])
@@ -38,11 +39,17 @@ export function AIAssistant({ onClose }: AIAssistantProps) {
     setIsLoading(true)
 
     try {
-      const promptText = `You are an expert transhumanist and bio-augmentation advisor. The user has asked: ${input}
+      const augmentationsContext = augmentations.length > 0
+        ? `\n\nThe user currently has the following augmentations:\n${augmentations.map(aug => 
+            `- ${aug.name} (${aug.type}): ${aug.description}. Current effectiveness: ${aug.effectiveness}%. Status: ${aug.status}.`
+          ).join('\n')}`
+        : '\n\nThe user has not added any augmentations yet.'
 
-Provide a detailed, scientifically-grounded response about human enhancement, augmentation technologies, or transhumanism. Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement.
+      const promptText = `You are an expert transhumanist and bio-augmentation advisor. The user has asked: ${input}${augmentationsContext}
 
-Keep your response concise but comprehensive (2-3 paragraphs).`
+Provide a detailed, scientifically-grounded response about human enhancement, augmentation technologies, or transhumanism. When relevant, reference their current augmentations and provide personalized insights. Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement.
+
+Keep your response concise but comprehensive (2-4 paragraphs).`
 
       const response = await window.spark.llm(promptText, 'gpt-4o')
 
@@ -76,7 +83,7 @@ Keep your response concise but comprehensive (2-3 paragraphs).`
           </div>
           <div>
             <h3 className="font-semibold text-foreground">AI Assistant</h3>
-            <p className="text-xs text-muted-foreground">Powered by Amazon Nova</p>
+            <p className="text-xs text-muted-foreground">Enhancement Intelligence</p>
           </div>
         </div>
       </div>
