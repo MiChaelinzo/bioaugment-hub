@@ -1,0 +1,104 @@
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { Button } from '@/components/ui/button'
+import { AugmentationIcon } from './AugmentationIcon'
+import { ChartLine, Plus } from '@phosphor-icons/react'
+import { Augmentation, AugmentationStatus } from '@/lib/types'
+import { motion } from 'framer-motion'
+
+interface AugmentationCardProps {
+  augmentation: Augmentation
+  onView: (id: string) => void
+  onLog: (id: string) => void
+}
+
+const statusConfig: Record<AugmentationStatus, { label: string; className: string }> = {
+  active: { label: 'Active', className: 'bg-accent text-accent-foreground' },
+  monitoring: { label: 'Monitoring', className: 'bg-primary/20 text-primary border border-primary' },
+  planned: { label: 'Planned', className: 'bg-muted text-muted-foreground' },
+  archived: { label: 'Archived', className: 'bg-secondary text-secondary-foreground' },
+}
+
+export function AugmentationCard({ augmentation, onView, onLog }: AugmentationCardProps) {
+  const statusInfo = statusConfig[augmentation.status]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      whileHover={{ scale: 1.02 }}
+    >
+      <Card 
+        className="relative overflow-hidden border-border bg-card hover:border-primary/50 transition-all duration-300 cursor-pointer group"
+        onClick={() => onView(augmentation.id)}
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="relative p-6">
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:glow-effect transition-all duration-300">
+                <AugmentationIcon type={augmentation.type} size={28} />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-foreground">{augmentation.name}</h3>
+                <p className="text-sm text-muted-foreground capitalize">{augmentation.type}</p>
+              </div>
+            </div>
+            <Badge className={statusInfo.className}>
+              {statusInfo.label}
+            </Badge>
+          </div>
+
+          <p className="text-foreground/80 mb-4 text-sm line-clamp-2">{augmentation.description}</p>
+
+          <div className="space-y-3">
+            <div>
+              <div className="flex justify-between text-sm mb-2">
+                <span className="text-muted-foreground">Effectiveness</span>
+                <span className="font-mono font-medium text-foreground">{augmentation.effectiveness}%</span>
+              </div>
+              <Progress 
+                value={augmentation.effectiveness} 
+                className="h-2 bg-secondary"
+              />
+            </div>
+
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>Started: {new Date(augmentation.startDate).toLocaleDateString()}</span>
+              <span>Updated: {new Date(augmentation.lastUpdated).toLocaleDateString()}</span>
+            </div>
+          </div>
+
+          <div className="flex gap-2 mt-4">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 border-primary/30 hover:bg-primary/10 hover:border-primary"
+              onClick={(e) => {
+                e.stopPropagation()
+                onView(augmentation.id)
+              }}
+            >
+              <ChartLine size={16} className="mr-1" />
+              View Details
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-accent/30 hover:bg-accent/10 hover:border-accent"
+              onClick={(e) => {
+                e.stopPropagation()
+                onLog(augmentation.id)
+              }}
+            >
+              <Plus size={16} className="mr-1" />
+              Log
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  )
+}
