@@ -327,82 +327,84 @@ Be informative, cite potential benefits and risks, and maintain an optimistic ye
 
               {!isMinimized && (
                 <>
-                  <ScrollArea className="flex-1 p-4">
-                    <div className="space-y-3 pb-4">
-                      <AnimatePresence>
-                        {messages.map((message) => (
-                          <motion.div
-                            key={message.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div
-                              className={`max-w-[85%] rounded-lg p-3 ${
-                                message.role === 'user'
-                                  ? 'bg-primary text-primary-foreground'
-                                  : 'bg-secondary text-secondary-foreground border border-border'
-                              }`}
+                  <div className="flex-1 overflow-hidden">
+                    <ScrollArea className="h-full">
+                      <div className="p-4 space-y-3">
+                        <AnimatePresence>
+                          {messages.map((message) => (
+                            <motion.div
+                              key={message.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                             >
-                              <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
-                              <p className="text-xs opacity-60 mt-1">
-                                {new Date(message.timestamp).toLocaleTimeString()}
-                              </p>
+                              <div
+                                className={`max-w-[85%] rounded-lg p-3 ${
+                                  message.role === 'user'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-secondary-foreground border border-border'
+                                }`}
+                              >
+                                <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                                <p className="text-xs opacity-60 mt-1">
+                                  {new Date(message.timestamp).toLocaleTimeString()}
+                                </p>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+
+                        {isLoading && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex justify-start"
+                          >
+                            <div className="bg-secondary border border-border rounded-lg p-3">
+                              <div className="flex gap-1">
+                                <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                                <div className="w-2 h-2 bg-primary rounded-full animate-pulse delay-75" style={{ animationDelay: '0.15s' }} />
+                                <div className="w-2 h-2 bg-primary rounded-full animate-pulse delay-150" style={{ animationDelay: '0.3s' }} />
+                              </div>
                             </div>
                           </motion.div>
-                        ))}
-                      </AnimatePresence>
+                        )}
 
-                      {isLoading && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="flex justify-start"
-                        >
-                          <div className="bg-secondary border border-border rounded-lg p-3">
-                            <div className="flex gap-1">
-                              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                              <div className="w-2 h-2 bg-primary rounded-full animate-pulse delay-75" style={{ animationDelay: '0.15s' }} />
-                              <div className="w-2 h-2 bg-primary rounded-full animate-pulse delay-150" style={{ animationDelay: '0.3s' }} />
+                        {showSuggestions && messages.length === 1 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="space-y-2"
+                          >
+                            <p className="text-xs text-muted-foreground text-center">Quick actions:</p>
+                            <div className="grid grid-cols-1 gap-2">
+                              {SUGGESTION_PROMPTS.map((suggestion) => {
+                                const Icon = suggestion.icon
+                                return (
+                                  <Button
+                                    key={suggestion.label}
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleSuggestionClick(suggestion.prompt)}
+                                    disabled={isLoading}
+                                    className="h-auto flex items-start justify-start p-2 text-left border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all"
+                                  >
+                                    <Icon size={14} className="text-primary mt-0.5 mr-2 shrink-0" weight="duotone" />
+                                    <span className="text-xs text-foreground">{suggestion.label}</span>
+                                  </Button>
+                                )
+                              })}
                             </div>
-                          </div>
-                        </motion.div>
-                      )}
+                          </motion.div>
+                        )}
 
-                      {showSuggestions && messages.length === 1 && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                          className="space-y-2"
-                        >
-                          <p className="text-xs text-muted-foreground text-center">Quick actions:</p>
-                          <div className="grid grid-cols-1 gap-2">
-                            {SUGGESTION_PROMPTS.map((suggestion) => {
-                              const Icon = suggestion.icon
-                              return (
-                                <Button
-                                  key={suggestion.label}
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleSuggestionClick(suggestion.prompt)}
-                                  disabled={isLoading}
-                                  className="h-auto flex items-start justify-start p-2 text-left border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all"
-                                >
-                                  <Icon size={14} className="text-primary mt-0.5 mr-2 shrink-0" weight="duotone" />
-                                  <span className="text-xs text-foreground">{suggestion.label}</span>
-                                </Button>
-                              )
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-
-                      <div ref={messagesEndRef} />
-                    </div>
-                  </ScrollArea>
+                        <div ref={messagesEndRef} />
+                      </div>
+                    </ScrollArea>
+                  </div>
 
                   <div className="p-3 border-t border-border bg-secondary/20">
                     {uploadedFiles.length > 0 && (
