@@ -18,6 +18,7 @@ import { InstallationSimulator } from '@/components/InstallationSimulator'
 import { CyberWallet } from '@/components/CyberWallet'
 import { PaymentDialog } from '@/components/PaymentDialog'
 import { CompatibilityChecker } from '@/components/CompatibilityChecker'
+import { DynamicBackground } from '@/components/DynamicBackground'
 import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData } from '@/lib/types'
 import { motion } from 'framer-motion'
@@ -778,8 +779,23 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,oklch(0.25_0.08_265),transparent_60%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,oklch(0.30_0.04_265_/_0.1)_1px,transparent_1px),linear-gradient(to_bottom,oklch(0.30_0.04_265_/_0.1)_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[oklch(0.15_0.02_265)] via-[oklch(0.12_0.03_280)] to-[oklch(0.10_0.04_250)]" />
+      
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,oklch(0.75_0.15_195_/_0.15),transparent_40%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_70%,oklch(0.80_0.20_150_/_0.12),transparent_45%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,oklch(0.65_0.18_285_/_0.08),transparent_50%)]" />
+      
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,oklch(0.30_0.04_265_/_0.08)_1px,transparent_1px),linear-gradient(to_bottom,oklch(0.30_0.04_265_/_0.08)_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+      
+      <div className="absolute inset-0">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse-glow" style={{ animationDuration: '4s' }} />
+        <div className="absolute bottom-1/3 right-1/4 w-[30rem] h-[30rem] bg-accent/10 rounded-full blur-[100px] animate-pulse-glow" style={{ animationDuration: '6s', animationDelay: '1s' }} />
+        <div className="absolute top-1/2 right-1/3 w-80 h-80 bg-[oklch(0.65_0.18_285)]/10 rounded-full blur-[90px] animate-pulse-glow" style={{ animationDuration: '5s', animationDelay: '2s' }} />
+      </div>
+      
+      <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,oklch(0.75_0.15_195_/_0.03)_2px,oklch(0.75_0.15_195_/_0.03)_4px)] animate-scan" />
+      
+      <DynamicBackground />
       
       <div className="relative z-10">
         <header className="border-b border-border bg-card/50 backdrop-blur-xl">
