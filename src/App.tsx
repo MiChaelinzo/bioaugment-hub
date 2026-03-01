@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AugmentationCard } from '@/components/AugmentationCard'
 import { AugmentationIcon } from '@/components/AugmentationIcon'
 import { AIAssistant } from '@/components/AIAssistant'
-import { Plus, Sparkle, ChatCircle, Books } from '@phosphor-icons/react'
+import { InteractionAnalysis } from '@/components/InteractionAnalysis'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem } from '@/lib/types'
 import { motion } from 'framer-motion'
 
@@ -27,6 +28,12 @@ function App() {
       lastUpdated: new Date().toISOString(),
       effectiveness: 78,
       notes: 'Week 2: Noticing significant improvements in morning focus and sustained attention during deep work sessions. Sleep quality remains stable.',
+      timing: '8:00 AM with breakfast',
+      compounds: [
+        { id: 'c1', name: 'L-Theanine', dosage: '200', unit: 'mg', halfLife: '3-4 hours', mechanism: 'Increases GABA, dopamine, and serotonin levels' },
+        { id: 'c2', name: 'Caffeine', dosage: '100', unit: 'mg', halfLife: '5-6 hours', mechanism: 'Adenosine receptor antagonist' },
+        { id: 'c3', name: 'Bacopa Monnieri', dosage: '300', unit: 'mg', halfLife: '6-8 hours', mechanism: 'Modulates acetylcholine and serotonin' }
+      ],
       metrics: [
         {
           id: 'm1',
@@ -226,6 +233,10 @@ function App() {
                 <ChatCircle size={18} className="mr-2" />
                 Dashboard
               </TabsTrigger>
+              <TabsTrigger value="interactions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <MagnifyingGlass size={18} className="mr-2" />
+                Analysis
+              </TabsTrigger>
               <TabsTrigger value="library" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Books size={18} className="mr-2" />
                 Library
@@ -272,6 +283,10 @@ function App() {
                   </div>
                 )}
               </div>
+            </TabsContent>
+
+            <TabsContent value="interactions" className="space-y-6">
+              <InteractionAnalysis augmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="library" className="space-y-6">

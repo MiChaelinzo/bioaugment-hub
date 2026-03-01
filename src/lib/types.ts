@@ -13,6 +13,8 @@ export interface Augmentation {
   effectiveness: number
   notes?: string
   metrics?: AugmentationMetric[]
+  compounds?: NootropicCompound[]
+  timing?: string
 }
 
 export interface AugmentationMetric {
@@ -56,4 +58,29 @@ export interface LibraryItem {
   risks: string[]
   rating: number
   userCount: number
+}
+
+export interface NootropicCompound {
+  id: string
+  name: string
+  dosage: string
+  unit: string
+  halfLife?: string
+  mechanism?: string
+}
+
+export interface InteractionAnalysis {
+  compound1: string
+  compound2: string
+  interactionType: 'synergistic' | 'neutral' | 'antagonistic' | 'caution'
+  description: string
+  recommendation: string
+}
+
+export interface TimingRecommendation {
+  augmentationId: string
+  augmentationName: string
+  recommendedTime: string
+  reasoning: string
+  conflicts?: string[]
 }
