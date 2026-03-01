@@ -17,6 +17,7 @@ import { CyberShop } from '@/components/CyberShop'
 import { InstallationSimulator } from '@/components/InstallationSimulator'
 import { CyberWallet } from '@/components/CyberWallet'
 import { PaymentDialog } from '@/components/PaymentDialog'
+import { CompatibilityChecker } from '@/components/CompatibilityChecker'
 import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData } from '@/lib/types'
 import { motion } from 'framer-motion'
@@ -67,6 +68,7 @@ function App() {
   const [selectedShopItem, setSelectedShopItem] = useState<CyberShopItem | null>(null)
   const [showWallet, setShowWallet] = useState(false)
   const [showPaymentDialog, setShowPaymentDialog] = useState(false)
+  const [showCompatibilityChecker, setShowCompatibilityChecker] = useState(false)
   
   const [wallet] = useKV<WalletData>('cyber-wallet', {
     balance: 150000,
@@ -443,6 +445,11 @@ function App() {
 
   const handlePurchaseItem = (item: CyberShopItem) => {
     setSelectedShopItem(item)
+    setShowCompatibilityChecker(true)
+  }
+
+  const handleCompatibilityProceed = () => {
+    setShowCompatibilityChecker(false)
     setShowPaymentDialog(true)
   }
 
@@ -933,6 +940,17 @@ function App() {
       <CyberWallet
         isOpen={showWallet}
         onClose={() => setShowWallet(false)}
+      />
+
+      <CompatibilityChecker
+        isOpen={showCompatibilityChecker}
+        onClose={() => {
+          setShowCompatibilityChecker(false)
+          setSelectedShopItem(null)
+        }}
+        newItem={selectedShopItem}
+        existingAugmentations={augmentations || []}
+        onProceed={handleCompatibilityProceed}
       />
 
       <PaymentDialog

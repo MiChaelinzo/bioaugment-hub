@@ -150,3 +150,24 @@ export interface PaymentMethod {
   verified: boolean
   isDefault: boolean
 }
+
+export interface CompatibilityIssue {
+  id: string
+  severity: 'critical' | 'warning' | 'info'
+  conflictingAugmentation: string
+  conflictingAugmentationId: string
+  issueType: 'hardware-conflict' | 'neural-overload' | 'biological-rejection' | 'power-conflict' | 'structural-conflict' | 'chemical-interaction'
+  description: string
+  recommendation: string
+  canProceed: boolean
+}
+
+export interface CompatibilityReport {
+  compatible: boolean
+  overallRisk: 'low' | 'medium' | 'high' | 'critical'
+  issues: CompatibilityIssue[]
+  recommendations: string[]
+  requiredPrerequisites: string[]
+  missingPrerequisites: string[]
+  timestamp: string
+}
