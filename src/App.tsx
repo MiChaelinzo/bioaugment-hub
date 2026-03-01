@@ -12,8 +12,10 @@ import { AugmentationCard } from '@/components/AugmentationCard'
 import { AugmentationIcon } from '@/components/AugmentationIcon'
 import { FloatingChat } from '@/components/FloatingChat'
 import { InteractionAnalysis } from '@/components/InteractionAnalysis'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass } from '@phosphor-icons/react'
-import { Augmentation, AugmentationType, LibraryItem } from '@/lib/types'
+import { CyberShop } from '@/components/CyberShop'
+import { InstallationSimulator } from '@/components/InstallationSimulator'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront } from '@phosphor-icons/react'
+import { Augmentation, AugmentationType, LibraryItem, CyberShopItem } from '@/lib/types'
 import { motion } from 'framer-motion'
 
 function App() {
@@ -58,6 +60,8 @@ function App() {
   const [showLogDialog, setShowLogDialog] = useState(false)
   const [selectedAugmentation, setSelectedAugmentation] = useState<Augmentation | null>(null)
   const [libraryFilter, setLibraryFilter] = useState<AugmentationType | 'all'>('all')
+  const [showInstallationSimulator, setShowInstallationSimulator] = useState(false)
+  const [selectedShopItem, setSelectedShopItem] = useState<CyberShopItem | null>(null)
 
   const [newAug, setNewAug] = useState({
     name: '',
@@ -302,6 +306,152 @@ function App() {
     },
   ]
 
+  const cyberShopItems: CyberShopItem[] = [
+    {
+      id: 'shop-1',
+      name: 'Mantis Blades Mk.III',
+      type: 'combat',
+      description: 'Military-grade retractable blade system with mono-wire edges and neural targeting. Enhanced durability and lightning-fast deployment.',
+      price: 45000,
+      rating: 4.9,
+      purchaseCount: 1245,
+      inStock: true,
+      specs: ['Titanium-carbide blades', 'Neural response: 0.03s', 'Self-sharpening', 'EMP resistant'],
+      installationTime: '4-6 hours',
+      riskLevel: 'high',
+      manufacturer: 'Arasaka Technologies',
+      warranty: '5 years limited'
+    },
+    {
+      id: 'shop-2',
+      name: 'Kiroshi Optics Mk.4',
+      type: 'sensory',
+      description: 'Advanced ocular cyberware with AR overlay, thermal/night vision, and threat detection. Includes facial recognition and trajectory analysis.',
+      price: 38000,
+      rating: 4.8,
+      purchaseCount: 2134,
+      inStock: true,
+      specs: ['12x optical zoom', '4K resolution', 'Thermal imaging', 'Smart weapon integration'],
+      installationTime: '3-4 hours',
+      riskLevel: 'medium',
+      manufacturer: 'Kiroshi Corporation',
+      warranty: '3 years full coverage'
+    },
+    {
+      id: 'shop-3',
+      name: 'Synapse Accelerator v3.2',
+      type: 'neural',
+      description: 'Neural augmentation providing bullet-time perception and extreme reaction speed. Military-grade reflexes for combat advantage.',
+      price: 67000,
+      rating: 4.9,
+      purchaseCount: 856,
+      inStock: true,
+      specs: ['70% reaction improvement', 'Neural dampening', 'Combat mode', 'Adaptive learning'],
+      installationTime: '8-10 hours',
+      riskLevel: 'extreme',
+      manufacturer: 'Militech Systems',
+      warranty: '2 years with psych evaluation'
+    },
+    {
+      id: 'shop-4',
+      name: 'Gorilla Arms v3.0',
+      type: 'physical',
+      description: 'Hydraulic-enhanced arm cyberware providing superhuman strength. Punch through walls and lift vehicles with ease.',
+      price: 42000,
+      rating: 4.7,
+      purchaseCount: 1567,
+      inStock: true,
+      specs: ['10x strength multiplier', 'Shock absorption', 'Force feedback', 'Quick-mount compatible'],
+      installationTime: '6-8 hours',
+      riskLevel: 'high',
+      manufacturer: 'Deus Industries',
+      warranty: '4 years mechanical'
+    },
+    {
+      id: 'shop-5',
+      name: 'Optical Camo System',
+      type: 'stealth',
+      description: 'Full-body active camouflage with thermal masking. Near-total invisibility for covert operations.',
+      price: 89000,
+      rating: 4.6,
+      purchaseCount: 423,
+      inStock: false,
+      specs: ['98% light refraction', 'Thermal masking', 'Silent operation', '45min battery'],
+      installationTime: '12-15 hours',
+      riskLevel: 'extreme',
+      manufacturer: 'Ghost Protocol Inc.',
+      warranty: '1 year specialist support'
+    },
+    {
+      id: 'shop-6',
+      name: 'Smart Link Targeting Suite',
+      type: 'neural',
+      description: 'Neural processor linking visual cortex to weapon systems for perfect accuracy. Real-time ballistics calculation.',
+      price: 28000,
+      rating: 4.8,
+      purchaseCount: 1876,
+      inStock: true,
+      specs: ['Predictive targeting', 'Wind compensation', 'Multi-target tracking', 'Compatible with all smart weapons'],
+      installationTime: '4-5 hours',
+      riskLevel: 'medium',
+      manufacturer: 'Militech Systems',
+      warranty: '3 years full'
+    },
+    {
+      id: 'shop-7',
+      name: 'Reinforced Exoskeleton',
+      type: 'cybernetic',
+      description: 'Subdermal armor plating and reinforced skeleton. Military-grade protection from kinetic and energy weapons.',
+      price: 54000,
+      rating: 4.6,
+      purchaseCount: 934,
+      inStock: true,
+      specs: ['Ballistic resistance IV', 'Enhanced bone density', 'Impact dampening', 'Bio-compatible titanium'],
+      installationTime: '10-12 hours',
+      riskLevel: 'high',
+      manufacturer: 'Arasaka Defense',
+      warranty: '5 years structural'
+    },
+    {
+      id: 'shop-8',
+      name: 'Icarus Landing System',
+      type: 'cybernetic',
+      description: 'Leg cyberware enabling superhuman jumping and safe falling from any height. Pneumatic dampeners absorb all impact.',
+      price: 36000,
+      rating: 4.5,
+      purchaseCount: 1123,
+      inStock: true,
+      specs: ['3x jump height', 'No fall damage', 'Silent landing', 'Enhanced sprint speed'],
+      installationTime: '7-9 hours',
+      riskLevel: 'medium',
+      manufacturer: 'Sarif Industries',
+      warranty: '4 years limited'
+    }
+  ]
+
+  const handlePurchaseItem = (item: CyberShopItem) => {
+    setSelectedShopItem(item)
+    setShowInstallationSimulator(true)
+  }
+
+  const handleInstallationComplete = (item: CyberShopItem) => {
+    const newAugmentation: Augmentation = {
+      id: Date.now().toString(),
+      name: item.name,
+      type: item.type,
+      status: 'active',
+      description: item.description,
+      startDate: new Date().toISOString(),
+      lastUpdated: new Date().toISOString(),
+      effectiveness: 85,
+      metrics: [],
+    }
+    setAugmentations(prev => [...(prev || []), newAugmentation])
+    setShowInstallationSimulator(false)
+    setSelectedShopItem(null)
+    toast.success(`${item.name} has been added to your augmentations!`)
+  }
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,oklch(0.25_0.08_265),transparent_60%)]" />
@@ -343,6 +493,10 @@ function App() {
               <TabsTrigger value="library" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Books size={18} className="mr-2" />
                 Library
+              </TabsTrigger>
+              <TabsTrigger value="shop" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Storefront size={18} className="mr-2" />
+                Cyber Shop
               </TabsTrigger>
               <TabsTrigger value="planned" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 Planned
@@ -490,6 +644,16 @@ function App() {
                     </motion.div>
                   ))}
                 </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="shop" className="space-y-6">
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold text-foreground mb-2">Cybernetics Shop</h2>
+                  <p className="text-muted-foreground">Purchase and install cutting-edge cyberware with simulated installation</p>
+                </div>
+                <CyberShop items={cyberShopItems} onPurchase={handlePurchaseItem} />
               </div>
             </TabsContent>
 
@@ -725,6 +889,16 @@ function App() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <InstallationSimulator
+        item={selectedShopItem}
+        isOpen={showInstallationSimulator}
+        onClose={() => {
+          setShowInstallationSimulator(false)
+          setSelectedShopItem(null)
+        }}
+        onComplete={handleInstallationComplete}
+      />
 
       <FloatingChat augmentations={augmentations || []} />
 

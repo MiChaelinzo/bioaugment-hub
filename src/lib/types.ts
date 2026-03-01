@@ -84,3 +84,42 @@ export interface TimingRecommendation {
   reasoning: string
   conflicts?: string[]
 }
+
+export interface CyberShopItem {
+  id: string
+  name: string
+  type: AugmentationType
+  description: string
+  price: number
+  rating: number
+  purchaseCount: number
+  inStock: boolean
+  specs: string[]
+  installationTime: string
+  riskLevel: 'low' | 'medium' | 'high' | 'extreme'
+  manufacturer: string
+  warranty: string
+  prerequisites?: string[]
+}
+
+export interface InstallationStep {
+  id: string
+  title: string
+  description: string
+  duration: number
+  riskLevel: 'low' | 'medium' | 'high' | 'extreme'
+  status: 'pending' | 'in-progress' | 'complete' | 'failed'
+  warnings?: string[]
+}
+
+export interface InstallationSession {
+  id: string
+  item: CyberShopItem
+  status: 'preparing' | 'in-progress' | 'complete' | 'failed'
+  progress: number
+  currentStep: number
+  steps: InstallationStep[]
+  startTime: string
+  estimatedCompletion: string
+  complications?: string[]
+}
