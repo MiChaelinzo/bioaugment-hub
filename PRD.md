@@ -1,6 +1,6 @@
 # BioAugment AI - Transhumanist Enhancement Platform
 
-A cutting-edge AI-powered platform for tracking, analyzing, and optimizing human biological augmentations and enhancement protocols using advanced generative AI.
+A cutting-edge AI-powered platform for tracking, analyzing, and optimizing human biological augmentations and enhancement protocols. Built with Amazon Nova AI on AWS, leveraging state-of-the-art generative AI capabilities for intelligent augmentation analysis, personalized recommendations, and real-time optimization insights.
 
 **Experience Qualities**:
 1. **Futuristic** - The interface should feel like technology from tomorrow, with sleek sci-fi aesthetics that inspire visions of human transcendence
@@ -8,16 +8,16 @@ A cutting-edge AI-powered platform for tracking, analyzing, and optimizing human
 3. **Empowering** - Users should feel they're taking control of their biological destiny, with tools that amplify human potential
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
-This is a sophisticated health-tech platform requiring multiple interconnected features: augmentation tracking, AI analysis, progress monitoring, protocol recommendations, and data visualization. The application manages complex biological data and provides intelligent insights through Amazon Nova AI integration.
+This is a sophisticated health-tech platform requiring multiple interconnected features: augmentation tracking, AI analysis, progress monitoring, protocol recommendations, and data visualization. The application manages complex biological data and provides intelligent insights through Amazon Nova AI (using Nova 2 Sonic model) on AWS. The core AI functionality leverages Nova's advanced language understanding and generation capabilities for personalized nootropic optimization, augmentation analysis, and enhancement protocol generation.
 
 ## Essential Features
 
-### AI-Powered Augmentation Analysis
-- **Functionality**: Uses Amazon Nova 2 Sonic to analyze user-described augmentations and provide intelligent insights, risks, benefits, and optimization strategies
-- **Purpose**: Enables users to make informed decisions about enhancement protocols with AI-generated guidance
+### AI-Powered Augmentation Analysis (Amazon Nova AI)
+- **Functionality**: Uses Amazon Nova 2 Sonic foundation model to analyze user-described augmentations and provide intelligent insights, risks, benefits, and optimization strategies. Specialized in nootropic stack optimization with detailed compound synergy analysis.
+- **Purpose**: Enables users to make informed decisions about enhancement protocols with AI-generated guidance powered by Nova's advanced reasoning capabilities
 - **Trigger**: User describes an augmentation (genetic, bionic, nootropic, etc.) or uploads documentation
-- **Progression**: User inputs augmentation details → Nova AI processes multimodal data → System generates comprehensive analysis including benefits, risks, protocols → Results displayed with visualizations → User can save to their profile
-- **Success criteria**: Nova AI provides contextually relevant, scientifically-grounded analysis within 3 seconds; users can export and save recommendations
+- **Progression**: User inputs augmentation details → Nova AI processes with context awareness → System generates comprehensive analysis including benefits, risks, protocols, and dosage recommendations → Results displayed with visualizations → User can save to their profile
+- **Success criteria**: Nova AI provides contextually relevant, scientifically-grounded analysis within 3 seconds; users can export and save recommendations; nootropic stack optimizations are detailed and actionable
 
 ### Augmentation Dashboard
 - **Functionality**: Comprehensive overview of all tracked biological enhancements with real-time metrics and progress visualization
@@ -26,11 +26,11 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 - **Progression**: Load dashboard → Display augmentation cards with status indicators → Show progress charts → Enable filtering by category → Allow drill-down into specific augmentations
 - **Success criteria**: Dashboard loads in under 1 second, displays up to 50 augmentations efficiently, charts show meaningful trends
 
-### Enhancement Protocol Generator
-- **Functionality**: AI-powered system that creates personalized augmentation protocols based on user goals, current status, and scientific literature
+### Enhancement Protocol Generator (Amazon Nova AI)
+- **Functionality**: Amazon Nova AI-powered system that creates personalized augmentation protocols based on user goals, current status, and scientific literature. Leverages Nova's contextual understanding to generate tailored recommendations.
 - **Trigger**: User clicks "Generate Protocol" and inputs enhancement goals
-- **Progression**: User specifies goals (cognitive, physical, longevity, sensory) → Nova AI analyzes user profile → System generates step-by-step protocol with timeline → Displays supplements, procedures, monitoring requirements → User can customize and save
-- **Success criteria**: Generates comprehensive protocols in under 5 seconds, includes specific dosages/procedures, provides scientific rationale
+- **Progression**: User specifies goals (cognitive, physical, longevity, sensory) → Nova 2 Sonic analyzes user profile with full conversation context → System generates step-by-step protocol with timeline → Displays supplements, procedures, monitoring requirements → User can customize and save
+- **Success criteria**: Generates comprehensive protocols in under 5 seconds, includes specific dosages/procedures, provides scientific rationale with Nova AI's reasoning
 
 ### Progress Tracking System
 - **Functionality**: Detailed logging of metrics, side effects, and improvements for each augmentation
@@ -45,12 +45,12 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 - **Progression**: Browse categories (genetic, bionic, pharmaceutical, neural) → Select augmentation → View AI-generated overview → See community experiences → Add to personal tracking → Generate protocol
 - **Success criteria**: Library contains 50+ augmentations, search returns relevant results instantly, AI descriptions are informative
 
-### AI Chat Assistant
-- **Functionality**: Conversational interface powered by Nova 2 Sonic for answering questions about transhumanism, augmentations, and personal optimization
-- **Purpose**: Provides expert-level guidance on demand
+### AI Chat Assistant (Amazon Nova AI)
+- **Functionality**: Conversational interface powered by Amazon Nova 2 Sonic foundation model for answering questions about transhumanism, augmentations, nootropic optimization, and personal enhancement strategies
+- **Purpose**: Provides expert-level guidance on demand with Nova's advanced language understanding and scientific reasoning
 - **Trigger**: User clicks chat icon or asks question
-- **Progression**: User asks question → Nova AI processes with context awareness → Returns detailed response with sources → Offers follow-up questions → Can generate protocols from conversation
-- **Success criteria**: Responses in under 2 seconds, contextually aware of user's augmentations, can reference specific data
+- **Progression**: User asks question → Nova AI processes with full context awareness of user's augmentations → Returns detailed response optimized for the user's specific situation → Offers follow-up questions → Can generate protocols from conversation
+- **Success criteria**: Responses in under 2 seconds, contextually aware of user's augmentations, can reference specific data, provides actionable nootropic stack optimizations
 
 ## Edge Case Handling
 

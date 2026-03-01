@@ -17,7 +17,7 @@ export function AIAssistant({ onClose, augmentations = [] }: AIAssistantProps) {
     {
       id: '1',
       role: 'assistant',
-      content: 'Welcome to BioAugment AI! I\'m your transhumanist enhancement assistant. I can help you analyze augmentations, track progress, create protocols, and answer questions about human enhancement. How can I assist your journey toward transcendence?',
+      content: 'Welcome to BioAugment AI! I\'m your transhumanist enhancement assistant powered by Amazon Nova AI. I can help you analyze augmentations, optimize nootropic stacks, track progress, create protocols, and answer questions about human enhancement. How can I assist your journey toward transcendence?',
       timestamp: new Date().toISOString(),
     }
   ])
@@ -45,19 +45,21 @@ export function AIAssistant({ onClose, augmentations = [] }: AIAssistantProps) {
           ).join('\n')}`
         : '\n\nThe user has not added any augmentations yet.'
 
-      const promptText = `You are an expert transhumanist and bio-augmentation advisor with deep knowledge of nootropics, cognitive enhancement, biohacking, and human performance optimization. 
+      const promptText = `You are an expert transhumanist and bio-augmentation advisor powered by Amazon Nova AI with deep knowledge of nootropics, cognitive enhancement, biohacking, and human performance optimization. 
 
 The user has asked: ${input}${augmentationsContext}
 
 Provide a detailed, scientifically-grounded response about human enhancement, augmentation technologies, or transhumanism. When relevant, reference their current augmentations and provide personalized, actionable insights. 
 
-For nootropic stack questions:
-- Analyze their current compounds and dosages
-- Suggest evidence-based optimizations
-- Consider synergies and contraindications
-- Recommend timing adjustments
+For nootropic stack questions (especially important):
+- Analyze their current compounds and dosages in detail
+- Suggest evidence-based optimizations for synergy and effectiveness
+- Consider synergies and contraindications between compounds
+- Recommend optimal timing adjustments (morning, afternoon, evening, with/without food)
 - Note potential side effects to monitor
-- Suggest complementary lifestyle factors
+- Suggest complementary lifestyle factors (sleep, exercise, diet)
+- Provide specific dosage recommendations when appropriate
+- Explain the mechanisms of action
 
 Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement. Keep your response concise but comprehensive (2-4 paragraphs).`
 
@@ -93,7 +95,7 @@ Be informative, cite potential benefits and risks, and maintain an optimistic ye
           </div>
           <div>
             <h3 className="font-semibold text-foreground">AI Assistant</h3>
-            <p className="text-xs text-muted-foreground">Enhancement Intelligence</p>
+            <p className="text-xs text-muted-foreground">Powered by Amazon Nova AI</p>
           </div>
         </div>
       </div>
