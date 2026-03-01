@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AugmentationCard } from '@/components/AugmentationCard'
 import { AugmentationIcon } from '@/components/AugmentationIcon'
-import { AIAssistant } from '@/components/AIAssistant'
+import { FloatingChat } from '@/components/FloatingChat'
 import { InteractionAnalysis } from '@/components/InteractionAnalysis'
 import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem } from '@/lib/types'
@@ -54,7 +54,6 @@ function App() {
   ])
   const [activeTab, setActiveTab] = useState('dashboard')
   const [showAddDialog, setShowAddDialog] = useState(false)
-  const [showChatDialog, setShowChatDialog] = useState(false)
   const [showDetailDialog, setShowDetailDialog] = useState(false)
   const [showLogDialog, setShowLogDialog] = useState(false)
   const [selectedAugmentation, setSelectedAugmentation] = useState<Augmentation | null>(null)
@@ -207,13 +206,6 @@ function App() {
                 <p className="text-xs text-primary/80 mt-0.5 font-medium">Powered by Amazon Nova AI</p>
               </div>
               <div className="flex gap-3">
-                <Button
-                  onClick={() => setShowChatDialog(true)}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground glow-effect"
-                >
-                  <Sparkle size={20} weight="duotone" className="mr-2" />
-                  AI Assistant
-                </Button>
                 <Button
                   onClick={() => setShowAddDialog(true)}
                   className="bg-accent hover:bg-accent/90 text-accent-foreground glow-accent"
@@ -464,12 +456,6 @@ function App() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showChatDialog} onOpenChange={setShowChatDialog}>
-        <DialogContent className="max-w-3xl h-[80vh] p-0 bg-transparent border-none">
-          <AIAssistant augmentations={augmentations || []} />
-        </DialogContent>
-      </Dialog>
-
       <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
         <DialogContent className="max-w-2xl bg-card border-primary/30">
           {selectedAugmentation && (
@@ -576,6 +562,8 @@ function App() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <FloatingChat augmentations={augmentations || []} />
 
       <Toaster position="bottom-right" theme="dark" />
     </div>
