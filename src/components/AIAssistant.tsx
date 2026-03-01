@@ -41,15 +41,25 @@ export function AIAssistant({ onClose, augmentations = [] }: AIAssistantProps) {
     try {
       const augmentationsContext = augmentations.length > 0
         ? `\n\nThe user currently has the following augmentations:\n${augmentations.map(aug => 
-            `- ${aug.name} (${aug.type}): ${aug.description}. Current effectiveness: ${aug.effectiveness}%. Status: ${aug.status}.`
+            `- ${aug.name} (${aug.type}): ${aug.description}. Current effectiveness: ${aug.effectiveness}%. Status: ${aug.status}.${aug.notes ? ` Latest notes: ${aug.notes}` : ''}`
           ).join('\n')}`
         : '\n\nThe user has not added any augmentations yet.'
 
-      const promptText = `You are an expert transhumanist and bio-augmentation advisor. The user has asked: ${input}${augmentationsContext}
+      const promptText = `You are an expert transhumanist and bio-augmentation advisor with deep knowledge of nootropics, cognitive enhancement, biohacking, and human performance optimization. 
 
-Provide a detailed, scientifically-grounded response about human enhancement, augmentation technologies, or transhumanism. When relevant, reference their current augmentations and provide personalized insights. Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement.
+The user has asked: ${input}${augmentationsContext}
 
-Keep your response concise but comprehensive (2-4 paragraphs).`
+Provide a detailed, scientifically-grounded response about human enhancement, augmentation technologies, or transhumanism. When relevant, reference their current augmentations and provide personalized, actionable insights. 
+
+For nootropic stack questions:
+- Analyze their current compounds and dosages
+- Suggest evidence-based optimizations
+- Consider synergies and contraindications
+- Recommend timing adjustments
+- Note potential side effects to monitor
+- Suggest complementary lifestyle factors
+
+Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement. Keep your response concise but comprehensive (2-4 paragraphs).`
 
       const response = await window.spark.llm(promptText, 'gpt-4o')
 
