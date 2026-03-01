@@ -123,3 +123,30 @@ export interface InstallationSession {
   estimatedCompletion: string
   complications?: string[]
 }
+
+export interface WalletData {
+  balance: number
+  currency: 'credits'
+  transactions: Transaction[]
+  lastUpdated: string
+}
+
+export interface Transaction {
+  id: string
+  type: 'purchase' | 'deposit' | 'refund' | 'reward'
+  amount: number
+  description: string
+  timestamp: string
+  itemId?: string
+  itemName?: string
+  balanceAfter: number
+}
+
+export interface PaymentMethod {
+  id: string
+  type: 'credit-chip' | 'neural-link' | 'crypto-wallet' | 'corp-account'
+  name: string
+  lastFour: string
+  verified: boolean
+  isDefault: boolean
+}

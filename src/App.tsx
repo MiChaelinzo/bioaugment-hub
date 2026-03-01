@@ -8,14 +8,17 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
 import { AugmentationCard } from '@/components/AugmentationCard'
 import { AugmentationIcon } from '@/components/AugmentationIcon'
 import { FloatingChat } from '@/components/FloatingChat'
 import { InteractionAnalysis } from '@/components/InteractionAnalysis'
 import { CyberShop } from '@/components/CyberShop'
 import { InstallationSimulator } from '@/components/InstallationSimulator'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront } from '@phosphor-icons/react'
-import { Augmentation, AugmentationType, LibraryItem, CyberShopItem } from '@/lib/types'
+import { CyberWallet } from '@/components/CyberWallet'
+import { PaymentDialog } from '@/components/PaymentDialog'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet } from '@phosphor-icons/react'
+import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData } from '@/lib/types'
 import { motion } from 'framer-motion'
 
 function App() {
@@ -62,6 +65,15 @@ function App() {
   const [libraryFilter, setLibraryFilter] = useState<AugmentationType | 'all'>('all')
   const [showInstallationSimulator, setShowInstallationSimulator] = useState(false)
   const [selectedShopItem, setSelectedShopItem] = useState<CyberShopItem | null>(null)
+  const [showWallet, setShowWallet] = useState(false)
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false)
+  
+  const [wallet] = useKV<WalletData>('cyber-wallet', {
+    balance: 150000,
+    currency: 'credits',
+    transactions: [],
+    lastUpdated: new Date().toISOString()
+  })
 
   const [newAug, setNewAug] = useState({
     name: '',
@@ -431,6 +443,11 @@ function App() {
 
   const handlePurchaseItem = (item: CyberShopItem) => {
     setSelectedShopItem(item)
+    setShowPaymentDialog(true)
+  }
+
+  const handlePaymentSuccess = (item: CyberShopItem) => {
+    setShowPaymentDialog(false)
     setShowInstallationSimulator(true)
   }
 
@@ -467,6 +484,19 @@ function App() {
                 <p className="text-xs text-primary/80 mt-0.5 font-medium">Powered by Amazon Nova AI</p>
               </div>
               <div className="flex gap-3">
+                <Button
+                  onClick={() => setShowWallet(true)}
+                  variant="outline"
+                  className="border-primary/30 hover:bg-primary/10"
+                >
+                  <Wallet size={20} weight="fill" className="mr-2" />
+                  <div className="text-left">
+                    <div className="text-xs text-muted-foreground">Balance</div>
+                    <div className="font-mono font-bold text-primary">
+                      ₵{(wallet?.balance || 0).toLocaleString()}
+                    </div>
+                  </div>
+                </Button>
                 <Button
                   onClick={() => setShowAddDialog(true)}
                   className="bg-accent hover:bg-accent/90 text-accent-foreground glow-accent"
@@ -898,6 +928,21 @@ function App() {
           setSelectedShopItem(null)
         }}
         onComplete={handleInstallationComplete}
+      />
+
+      <CyberWallet
+        isOpen={showWallet}
+        onClose={() => setShowWallet(false)}
+      />
+
+      <PaymentDialog
+        item={selectedShopItem}
+        isOpen={showPaymentDialog}
+        onClose={() => {
+          setShowPaymentDialog(false)
+          setSelectedShopItem(null)
+        }}
+        onSuccess={handlePaymentSuccess}
       />
 
       <FloatingChat augmentations={augmentations || []} />
