@@ -55,43 +55,88 @@ export function GoalsPanel() {
   const handleGenerateMilestones = async (goal: Omit<Goal, 'id' | 'createdDate' | 'status' | 'milestones'>) => {
     setIsGeneratingMilestones(true)
     try {
-      const promptText = `You are an expert in human enhancement and goal setting. Generate 4-5 progressive milestones for the following enhancement goal:
+      const timeToDeadline = Math.ceil((new Date(goal.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+      
+      const promptText = `You are an expert in human enhancement, biohacking, and progressive goal achievement. Analyze the following enhancement goal and generate 4-6 intelligent, progressive milestones.
 
-Goal: ${goal.title}
+GOAL DETAILS:
+Title: ${goal.title}
 Description: ${goal.description}
 Category: ${goal.category}
-Current Value: ${goal.currentValue} ${goal.unit}
-Target Value: ${goal.targetValue} ${goal.unit}
+Current Performance: ${goal.currentValue} ${goal.unit}
+Target Performance: ${goal.targetValue} ${goal.unit}
+Timeline: ${timeToDeadline} days
 Deadline: ${goal.deadline}
 
-Create realistic, achievable milestones that progressively lead to the target. Return ONLY valid JSON with this structure:
+REQUIREMENTS:
+1. Create milestones that progressively bridge from current to target value
+2. Milestone values should increase realistically based on the category type:
+   - Cognitive: gradual increments accounting for neuroplasticity
+   - Physical: progressive overload principles
+   - Sensory: adaptation curve considerations
+   - General: balanced, sustainable progression
+3. Each milestone should have a clear, actionable title (not just "Milestone 1")
+4. Values should be evenly distributed but can be weighted toward early achievements for motivation
+5. Consider the deadline when spacing milestones
+
+Return ONLY valid JSON in this exact format:
 {
   "milestones": [
     {
-      "title": "milestone name",
-      "value": numeric_value
+      "title": "specific actionable milestone name",
+      "value": numeric_value_between_current_and_target
     }
   ]
 }
 
-Make milestone values increase progressively from current to target value.`
+Example format:
+{
+  "milestones": [
+    {"title": "Initial adaptation phase", "value": 30},
+    {"title": "Establish consistent baseline", "value": 50},
+    {"title": "Break through plateau", "value": 70},
+    {"title": "Approach peak performance", "value": 90}
+  ]
+}`
 
-      const response = await window.spark.llm(promptText, 'gpt-4o-mini', true)
+      const response = await window.spark.llm(promptText, 'gpt-4o', true)
       const data = JSON.parse(response)
-      return data.milestones.map((m: { title: string; value: number }, i: number) => ({
-        id: `milestone-${Date.now()}-${i}`,
-        title: m.title,
-        value: m.value,
-        achieved: false,
-      }))
+      
+      if (!data.milestones || !Array.isArray(data.milestones)) {
+        throw new Error('Invalid milestone format')
+      }
+
+      const milestones = data.milestones
+        .filter((m: { title: string; value: number }) => m.title && typeof m.value === 'number')
+        .map((m: { title: string; value: number }, i: number) => ({
+          id: `milestone-${Date.now()}-${i}`,
+          title: m.title,
+          value: Math.round(m.value),
+          achieved: m.value <= goal.currentValue,
+        }))
+        .sort((a: Milestone, b: Milestone) => a.value - b.value)
+
+      if (milestones.length === 0) {
+        throw new Error('No valid milestones generated')
+      }
+
+      toast.success('AI-generated milestones created!', {
+        description: `${milestones.length} progressive milestones designed for your goal`,
+      })
+
+      return milestones
     } catch (error) {
       console.error('Error generating milestones:', error)
-      const range = newGoal.targetValue - newGoal.currentValue
-      const step = range / 4
-      return Array.from({ length: 4 }, (_, i) => ({
+      toast.warning('Using default milestone structure', {
+        description: 'AI generation failed, created basic milestones instead',
+      })
+      
+      const range = goal.targetValue - goal.currentValue
+      const step = range / 5
+      return Array.from({ length: 5 }, (_, i) => ({
         id: `milestone-${Date.now()}-${i}`,
-        title: `Milestone ${i + 1}`,
-        value: Math.round(newGoal.currentValue + step * (i + 1)),
+        title: `Milestone ${i + 1}: ${Math.round(goal.currentValue + step * (i + 1))}${goal.unit}`,
+        value: Math.round(goal.currentValue + step * (i + 1)),
         achieved: false,
       }))
     } finally {
@@ -474,23 +519,36 @@ Make milestone values increase progressively from current to target value.`
                 />
               </div>
             </div>
-            <Button
-              onClick={handleAddGoal}
-              disabled={isGeneratingMilestones}
-              className="w-full bg-primary hover:bg-primary/90 glow-effect"
-            >
-              {isGeneratingMilestones ? (
-                <>
-                  <Sparkle size={20} className="mr-2 animate-spin" />
-                  Generating Milestones...
-                </>
-              ) : (
-                <>
-                  <Plus size={20} weight="bold" className="mr-2" />
-                  Create Goal
-                </>
+            <div className="space-y-3">
+              {isGeneratingMilestones && (
+                <div className="p-4 border border-primary/30 bg-primary/5 rounded-lg">
+                  <div className="flex items-center gap-3 mb-2">
+                    <Sparkle size={20} className="text-primary animate-pulse" weight="fill" />
+                    <span className="text-sm font-medium text-foreground">AI is analyzing your goal...</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground ml-8">
+                    Creating personalized milestones based on {newGoal.category} enhancement principles
+                  </p>
+                </div>
               )}
-            </Button>
+              <Button
+                onClick={handleAddGoal}
+                disabled={isGeneratingMilestones}
+                className="w-full bg-primary hover:bg-primary/90 glow-effect"
+              >
+                {isGeneratingMilestones ? (
+                  <>
+                    <Sparkle size={20} className="mr-2 animate-spin" />
+                    Generating Milestones...
+                  </>
+                ) : (
+                  <>
+                    <Plus size={20} weight="bold" className="mr-2" />
+                    Create Goal with AI Milestones
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
