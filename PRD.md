@@ -19,6 +19,27 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 - **Progression**: User inputs augmentation details → Nova AI processes with context awareness → System generates comprehensive analysis including benefits, risks, protocols, and dosage recommendations → Results displayed with visualizations → User can save to their profile
 - **Success criteria**: Nova AI provides contextually relevant, scientifically-grounded analysis within 3 seconds; users can export and save recommendations; nootropic stack optimizations are detailed and actionable
 
+### Export & Share Capabilities (NEW)
+- **Functionality**: Export augmentation data, progress reports, and AI-generated protocols in multiple formats (PDF, JSON, CSV). Generate shareable links for healthcare professionals.
+- **Purpose**: Enable users to share their enhancement data with doctors, researchers, or the community
+- **Trigger**: User clicks export button on dashboard or individual augmentation
+- **Progression**: Select export format → Choose data range and fields → Generate report → Download or copy shareable link
+- **Success criteria**: Exports complete in under 2 seconds, PDFs are professionally formatted, shareable links work reliably
+
+### Goals & Milestones System (NEW)
+- **Functionality**: Set specific enhancement goals with target metrics and timelines. Track progress toward milestones with AI-powered achievement predictions.
+- **Purpose**: Motivate users and provide clear direction for their enhancement journey
+- **Trigger**: User clicks "Set Goals" from dashboard or during augmentation setup
+- **Progression**: Define goal (e.g., "Increase focus by 30%") → Set timeline → AI generates milestone checkpoints → Track progress with visual indicators → Celebrate achievements
+- **Success criteria**: Goals are measurable, AI predictions are within 15% accuracy, milestone notifications are timely
+
+### Calendar & Reminder System (NEW)
+- **Functionality**: Smart calendar showing augmentation schedules, dosing times, and progress logging reminders. Integrates timing optimization from AI analysis.
+- **Purpose**: Help users maintain consistent protocols and never miss critical dosing windows
+- **Trigger**: Calendar view accessible from main nav, automatic reminders based on protocol timing
+- **Progression**: View daily/weekly schedule → See color-coded augmentation times → Get notifications for doses → Quick-log from reminder → Adjust schedule as needed
+- **Success criteria**: Calendar syncs with AI timing recommendations, reminders are 99% reliable, quick-log takes under 10 seconds
+
 ### Augmentation Dashboard
 - **Functionality**: Comprehensive overview of all tracked biological enhancements with real-time metrics and progress visualization
 - **Purpose**: Central hub for monitoring enhancement status, tracking effectiveness, and viewing trends over time

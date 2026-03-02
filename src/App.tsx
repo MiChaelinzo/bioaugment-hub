@@ -19,7 +19,10 @@ import { CyberWallet } from '@/components/CyberWallet'
 import { PaymentDialog } from '@/components/PaymentDialog'
 import { CompatibilityChecker } from '@/components/CompatibilityChecker'
 import { DynamicBackground } from '@/components/DynamicBackground'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet } from '@phosphor-icons/react'
+import { GoalsPanel } from '@/components/GoalsPanel'
+import { ExportPanel } from '@/components/ExportPanel'
+import { ScheduleCalendar } from '@/components/ScheduleCalendar'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData } from '@/lib/types'
 import { motion } from 'framer-motion'
 
@@ -839,6 +842,14 @@ function App() {
                 <ChatCircle size={18} className="mr-2" />
                 Dashboard
               </TabsTrigger>
+              <TabsTrigger value="goals" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Target size={18} className="mr-2" />
+                Goals
+              </TabsTrigger>
+              <TabsTrigger value="schedule" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <CalendarBlank size={18} className="mr-2" />
+                Schedule
+              </TabsTrigger>
               <TabsTrigger value="interactions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <MagnifyingGlass size={18} className="mr-2" />
                 Analysis
@@ -850,6 +861,10 @@ function App() {
               <TabsTrigger value="shop" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Storefront size={18} className="mr-2" />
                 Cyber Shop
+              </TabsTrigger>
+              <TabsTrigger value="export" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Download size={18} className="mr-2" />
+                Export
               </TabsTrigger>
               <TabsTrigger value="planned" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 Planned
@@ -896,8 +911,20 @@ function App() {
               </div>
             </TabsContent>
 
+            <TabsContent value="goals" className="space-y-6">
+              <GoalsPanel />
+            </TabsContent>
+
+            <TabsContent value="schedule" className="space-y-6">
+              <ScheduleCalendar augmentations={augmentations || []} />
+            </TabsContent>
+
             <TabsContent value="interactions" className="space-y-6">
               <InteractionAnalysis augmentations={augmentations || []} />
+            </TabsContent>
+
+            <TabsContent value="export" className="space-y-6">
+              <ExportPanel augmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="library" className="space-y-6">
