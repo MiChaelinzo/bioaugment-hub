@@ -1180,7 +1180,7 @@ function MainApp({
           <div className="container mx-auto px-6 py-4">
             <div className="flex flex-col md:flex-row items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">
-                © 2024 BioAugment AI - Transhumanist Enhancement Platform
+                © 2026 BioAugment AI - Transhumanist Enhancement Platform
               </p>
               <div className="flex items-center gap-2">
                 <Sparkle size={18} className="text-primary" weight="duotone" />

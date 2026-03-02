@@ -174,5 +174,5 @@ The project represents more than a hackathon submission - it's a vision for how 
 
 ---
 
-**Built for Amazon Nova Hackathon 2024**  
+**Built for Amazon Nova Hackathon 2026**  
 *Empowering humanity's evolution through AI*
