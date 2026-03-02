@@ -6,10 +6,11 @@ import { Progress } from '@/components/ui/progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Warning, XCircle, Info, Sparkle, ShieldWarning, CheckCircle, ArrowsClockwise } from '@phosphor-icons/react'
+import { Warning, XCircle, Info, Sparkle, ShieldWarning, CheckCircle, ArrowsClockwise, Graph } from '@phosphor-icons/react'
 import { Augmentation, CompatibilityIssue } from '@/lib/types'
 import { analyzeAugmentationConflicts, getConflictSummary } from '@/lib/conflictAnalysis'
 import { motion, AnimatePresence } from 'framer-motion'
+import { NetworkGraph } from '@/components/NetworkGraph'
 
 interface ConflictsDashboardProps {
   augmentations: Augmentation[]
@@ -141,6 +142,22 @@ export function ConflictsDashboard({ augmentations }: ConflictsDashboardProps) {
           {analyzing ? 'Analyzing...' : 'Refresh Analysis'}
         </Button>
       </div>
+      
+      {!analyzing && augmentations.length >= 2 && (
+        <Card className="p-6 border-primary/30 bg-card/50">
+          <div className="flex items-center gap-2 mb-4">
+            <Graph size={24} className="text-primary" weight="duotone" />
+            <div>
+              <h3 className="text-lg font-semibold text-foreground">Network Visualization</h3>
+              <p className="text-sm text-muted-foreground">Interactive graph showing augmentation relationships</p>
+            </div>
+          </div>
+          <NetworkGraph 
+            augmentations={augmentations}
+            conflictMap={conflictMap}
+          />
+        </Card>
+      )}
 
       {analyzing && (
         <motion.div
