@@ -6,11 +6,12 @@ import { Progress } from '@/components/ui/progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Warning, XCircle, Info, Sparkle, ShieldWarning, CheckCircle, ArrowsClockwise, Graph } from '@phosphor-icons/react'
+import { Warning, XCircle, Info, Sparkle, ShieldWarning, CheckCircle, ArrowsClockwise, Graph, Cube } from '@phosphor-icons/react'
 import { Augmentation, CompatibilityIssue } from '@/lib/types'
 import { analyzeAugmentationConflicts, getConflictSummary } from '@/lib/conflictAnalysis'
 import { motion, AnimatePresence } from 'framer-motion'
 import { NetworkGraph } from '@/components/NetworkGraph'
+import { NetworkGraph3D } from '@/components/NetworkGraph3D'
 
 interface ConflictsDashboardProps {
   augmentations: Augmentation[]
@@ -22,6 +23,7 @@ export function ConflictsDashboard({ augmentations }: ConflictsDashboardProps) {
   const [conflictMap, setConflictMap] = useState<Map<string, CompatibilityIssue[]>>(new Map())
   const [lastAnalysis, setLastAnalysis] = useState<string | null>(null)
   const [selectedSeverity, setSelectedSeverity] = useState<'all' | 'critical' | 'warning' | 'info'>('all')
+  const [visualizationMode, setVisualizationMode] = useState<'2d' | '3d'>('2d')
 
   useEffect(() => {
     if (augmentations.length >= 2) {
@@ -145,17 +147,54 @@ export function ConflictsDashboard({ augmentations }: ConflictsDashboardProps) {
       
       {!analyzing && augmentations.length >= 2 && (
         <Card className="p-6 border-primary/30 bg-card/50">
-          <div className="flex items-center gap-2 mb-4">
-            <Graph size={24} className="text-primary" weight="duotone" />
-            <div>
-              <h3 className="text-lg font-semibold text-foreground">Network Visualization</h3>
-              <p className="text-sm text-muted-foreground">Interactive graph showing augmentation relationships</p>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              {visualizationMode === '2d' ? (
+                <Graph size={24} className="text-primary" weight="duotone" />
+              ) : (
+                <Cube size={24} className="text-primary" weight="duotone" />
+              )}
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">Network Visualization</h3>
+                <p className="text-sm text-muted-foreground">
+                  {visualizationMode === '2d' 
+                    ? 'Interactive 2D graph showing augmentation relationships' 
+                    : 'Immersive 3D visualization with physics simulation'}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setVisualizationMode('2d')}
+                variant={visualizationMode === '2d' ? 'default' : 'outline'}
+                size="sm"
+                className={visualizationMode === '2d' ? 'bg-primary hover:bg-primary/90' : 'border-primary/30 hover:bg-primary/10'}
+              >
+                <Graph size={16} weight="bold" className="mr-2" />
+                2D
+              </Button>
+              <Button
+                onClick={() => setVisualizationMode('3d')}
+                variant={visualizationMode === '3d' ? 'default' : 'outline'}
+                size="sm"
+                className={visualizationMode === '3d' ? 'bg-primary hover:bg-primary/90' : 'border-primary/30 hover:bg-primary/10'}
+              >
+                <Cube size={16} weight="bold" className="mr-2" />
+                3D
+              </Button>
             </div>
           </div>
-          <NetworkGraph 
-            augmentations={augmentations}
-            conflictMap={conflictMap}
-          />
+          {visualizationMode === '2d' ? (
+            <NetworkGraph 
+              augmentations={augmentations}
+              conflictMap={conflictMap}
+            />
+          ) : (
+            <NetworkGraph3D 
+              augmentations={augmentations}
+              conflictMap={conflictMap}
+            />
+          )}
         </Card>
       )}
 

@@ -77,8 +77,10 @@
     "devDependencies": {
         "@eslint/js": "^9.21.0",
         "@tailwindcss/postcss": "^4.1.8",
+        "@types/d3": "^7.4.3",
         "@types/react": "^19.0.10",
         "@types/react-dom": "^19.0.4",
+        "@types/three": "^0.183.1",
         "@vitejs/plugin-react-swc": "^4.2.2",
         "eslint": "^9.28.0",
         "eslint-plugin-react-hooks": "^5.2.0",

@@ -94,6 +94,13 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 - **Progression**: User asks question → Nova AI processes with full context awareness of user's augmentations → Returns detailed response optimized for the user's specific situation → Offers follow-up questions → Can generate protocols from conversation
 - **Success criteria**: Responses in under 2 seconds, contextually aware of user's augmentations, can reference specific data, provides actionable nootropic stack optimizations
 
+### 3D Network Visualization (NEW)
+- **Functionality**: Immersive Three.js-powered 3D visualization of augmentation relationships showing complex interactions, conflicts, and compatibility patterns. Features real-time physics simulation, interactive node manipulation, and dynamic conflict highlighting.
+- **Purpose**: Provide an intuitive, spatial understanding of how augmentations interact within the body's complex biological systems
+- **Trigger**: User navigates to Conflicts dashboard and toggles between 2D/3D view modes
+- **Progression**: Select 3D mode → Scene loads with physics-based node positioning → Nodes represent augmentations (colored by type, sized by effectiveness) → Lines show relationships (colored by conflict severity) → User can click nodes for details → Toggle auto-rotation → Zoom and pan camera → Filter by conflict severity → Watch nodes settle into stable positions via physics simulation
+- **Success criteria**: 3D scene renders at 60fps, handles 30+ augmentations smoothly, auto-rotation enhances spatial understanding, physics simulation creates natural clustering, node interactions are responsive under 100ms, seamless toggle between 2D/3D modes
+
 ## Edge Case Handling
 
 - **No Augmentations Yet**: Show inspirational onboarding with featured augmentations and "Start Your Journey" CTA
@@ -157,6 +164,7 @@ Animations should feel like biometric scanners activating, neural pathways firin
   - **ScrollArea**: For long augmentation lists and chat history
   - **Tooltip**: Contextual help with dark glass-morphic appearance
   - **Skeleton**: Loading states with shimmer effect
+  - **Three.js Canvas**: 3D visualization scene with WebGL rendering for network graphs
   
 - **Customizations**:
   - Custom gradient card backgrounds with border-glow on hover
@@ -164,6 +172,9 @@ Animations should feel like biometric scanners activating, neural pathways firin
   - AI chat bubble components with typing indicators
   - Metric visualization cards with sparkline charts
   - Custom icon buttons with phosphor icons and glow effects
+  - 3D sphere meshes with emissive materials and glow effects for augmentation nodes
+  - Physics-based force-directed graph layout in 3D space
+  - Particle systems for background ambiance in 3D scenes
   
 - **States**:
   - Buttons: Rest (subtle glow), Hover (increased glow + scale 1.05), Active (inner glow), Disabled (50% opacity)
@@ -181,6 +192,8 @@ Animations should feel like biometric scanners activating, neural pathways firin
   - **ChartLine** (progress/analytics)
   - **Sparkle** (AI features)
   - **ChatCircle** (AI assistant)
+  - **Graph** (2D network visualization)
+  - **Cube** (3D network visualization)
   
 - **Spacing**:
   - Container padding: p-6 (desktop), p-4 (mobile)
