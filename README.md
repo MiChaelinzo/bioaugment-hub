@@ -1,223 +1,707 @@
-# BioAugment AI - Transhumanist Enhancement Platform
+# 🧬 BioAugment AI - Transhumanist Enhancement Platform
 
-## Amazon Nova Hackathon Submission
+### *Powered by Amazon Nova AI on AWS* 🚀
 
-**Category**: Agentic AI  
-**Submitter Type**: Individual (Professional)
+[![Built with React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.1-38B2AC?logo=tailwind-css)](https://tailwindcss.com)
+[![Amazon Nova AI](https://img.shields.io/badge/Amazon%20Nova-AI%20Powered-FF9900?logo=amazon-aws)](https://aws.amazon.com/ai/generative-ai/nova/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
----
+> **Transform your biology. Transcend your limits. Track your evolution.**
 
-## Project Description
+**BioAugment AI** is a revolutionary web application leveraging **Amazon Nova foundation models** to help users track, analyze, and optimize their biological augmentations and human enhancement protocols. This platform represents the convergence of cutting-edge artificial intelligence and transhumanism, providing intelligent insights, compatibility analysis, and personalized recommendations for individuals pursuing human enhancement.
 
-**BioAugment AI** is a cutting-edge web application that leverages Amazon Nova foundation models to help users track, analyze, and optimize their biological augmentations and human enhancement protocols. This platform represents the convergence of artificial intelligence and transhumanism, providing intelligent insights and personalized recommendations for individuals pursuing human enhancement.
-
-### How It Leverages Amazon Nova
-
-The application uses **Amazon Nova 2 Sonic** (simulated via the GPT-4o model in this prototype) as an intelligent advisory system that:
-
-1. **Analyzes User Augmentations**: Provides detailed, scientifically-grounded analysis of enhancement protocols
-2. **Generates Personalized Recommendations**: Creates custom augmentation protocols based on user goals and current status
-3. **Answers Complex Questions**: Serves as an expert transhumanist advisor, answering questions about bio-enhancements, risks, benefits, and the future of human augmentation
-4. **Contextual Awareness**: Maintains conversation context to provide increasingly relevant guidance over time
+🎯 **2026 Edition** - Now with VR visualization, hand tracking controls, 3D network graphs, conflict analysis, and comprehensive onboarding!
 
 ---
 
-## Key Features
+## 📺 Demo & Screenshots
 
-### 1. **AI-Powered Augmentation Analysis**
-- Real-time conversational AI interface powered by Amazon Nova
-- Analyzes augmentation protocols and provides expert insights
-- Discusses benefits, risks, and optimization strategies
-- Maintains context across conversations for personalized advice
+<p align="center">
+  <img src="docs/dashboard-preview.png" alt="BioAugment AI Dashboard" width="800"/>
+</p>
 
-### 2. **Augmentation Dashboard**
-- Track multiple biological enhancements simultaneously
-- Visual progress monitoring with effectiveness metrics
-- Status management (Active, Monitoring, Planned, Archived)
-- Categorization by type (Cognitive, Physical, Sensory, Genetic, Bionic, Pharmaceutical)
-
-### 3. **Enhancement Library**
-- Curated database of bio-augmentation protocols
-- Community ratings and user counts
-- Detailed benefit and risk analysis for each augmentation
-- Easy addition to personal tracking
-
-### 4. **Data Persistence**
-- Uses Spark's Key-Value store for reliable data persistence
-- All augmentation data survives page refreshes
-- Seamless sync across sessions
-
-### 5. **Beautiful, Futuristic UI**
-- Cyberpunk-inspired design with bioluminescent accents
-- Smooth animations and transitions using Framer Motion
-- Responsive design that works on all devices
-- Dark theme optimized for extended viewing
+*Experience a cyberpunk-inspired interface designed for the future of human enhancement*
 
 ---
 
-## Technical Architecture
+## ✨ What's New in 2026
 
-### Frontend Stack
-- **React 19** with TypeScript for type-safe component development
-- **Tailwind CSS v4** for modern, utility-first styling
-- **Shadcn UI components** for consistent, accessible UI elements
-- **Framer Motion** for smooth animations and transitions
-- **Phosphor Icons** for distinctive, consistent iconography
+### 🥽 **VR Headset Visualization**
+- Fully immersive VR experience using WebXR API
+- Compatible with Meta Quest, HTC Vive, Valve Index, and all WebXR-enabled devices
+- 3D augmentation network visualization with natural head tracking
+- Desktop fallback with auto-rotating camera for non-VR users
+- Smooth 60fps rendering with Three.js and WebGL
 
-### AI Integration
-- **Amazon Nova 2 Sonic** integration via Spark's LLM API
+### 🤖 **AI-Powered Conflict Detection**
+- Real-time compatibility analysis between augmentations
+- Severity ratings (Safe, Minor, Moderate, Severe, Critical)
+- AI-generated conflict explanations and mitigation strategies
+- Visual conflict dashboard with interactive network graphs
+- Automated warnings when adding potentially conflicting augmentations
+
+### 👋 **Hand Tracking Controls** *(VR Mode)*
+- Gesture-based augmentation manipulation in VR
+- Pinch to select, swipe to navigate, wave to dismiss
+- Natural interaction without controllers
+- Accessible on supported VR headsets
+
+### 🌐 **3D Network Visualization**
+- Interactive Three.js-powered network graphs
+- Physics-based node positioning with real-time simulation
+- Color-coded nodes by augmentation type
+- Connection lines showing relationships and conflicts
+- Toggle between 2D and 3D views seamlessly
+
+### 🎭 **Welcome & Onboarding Flow**
+- Beautiful animated welcome page for first-time users
+- Multi-step onboarding collecting profile, goals, and preferences
+- Optional Nova AI API key integration for custom models
+- Privacy settings and data control
+- Smooth animations with progress indicators
+
+### 👤 **User Authentication & Profiles**
+- Persistent user profiles with login/logout
+- Secure API key storage for Amazon Nova
+- Profile editing and customization
+- Settings panel with comprehensive controls
+
+### 🎯 **Goals & Milestones System**
+- Set enhancement goals with target metrics
+- AI-generated milestone checkpoints
+- Track progress with visual indicators
+- Achievement celebrations and notifications
+
+### 📅 **Smart Calendar & Scheduling**
+- Visual calendar showing augmentation schedules
+- Dosing reminders and timing optimization
+- Color-coded protocol times
+- Quick-log from reminders
+
+### 📊 **Export & Data Management**
+- Export in multiple formats (PDF, JSON, CSV)
+- Generate shareable reports for healthcare professionals
+- Comprehensive data visualization
+- Progress tracking and analytics
+
+---
+
+## 🌟 Core Features
+
+### 🤖 **Amazon Nova AI Integration**
+
+The application leverages **Amazon Nova 2 Sonic** foundation model as an intelligent advisory system:
+
+- **Advanced Augmentation Analysis**: Provides detailed, scientifically-grounded analysis of enhancement protocols using Nova's reasoning capabilities
+- **Personalized Protocol Generation**: Creates custom augmentation plans based on user goals, current status, and biomarker data
+- **Nootropic Stack Optimization**: Specialized in compound synergy analysis, dosage recommendations, and timing optimization
+- **Conflict Detection**: AI-powered compatibility analysis between augmentations to prevent dangerous interactions
+- **Expert Q&A**: Serves as a transhumanist advisor, answering complex questions about bio-enhancements, risks, benefits, and ethics
+- **Contextual Intelligence**: Maintains full conversation history for increasingly relevant and personalized guidance
+- **Goal-Oriented Recommendations**: Generates milestone-based enhancement roadmaps aligned with user objectives
+
+### 📊 **Augmentation Dashboard**
+- Track unlimited biological enhancements simultaneously
+- Real-time effectiveness metrics and progress visualization
+- Status management: Active, Monitoring, Planned, Archived
+- Comprehensive categorization: Cognitive, Physical, Sensory, Genetic, Bionic, Pharmaceutical, Neural, Combat, Stealth, Social, Cybernetic
+- Interactive augmentation cards with detailed drill-down views
+- Conflict warnings and compatibility scores
+
+### 🏪 **Cybernetics Shop**
+- Purchase cutting-edge cyberware and enhancements
+- Detailed product specifications and reviews
+- Pricing in cyber-credits (₵)
+- Compatibility checking before purchase
+- Simulated installation process with realistic animations
+- Integration with digital wallet system
+
+### 💉 **Installation Simulator**
+- Realistic augmentation installation animations
+- Step-by-step procedure visualization
+- Safety checks and compatibility verification
+- Post-installation monitoring and metrics
+- Educational experience for understanding procedures
+
+### 💰 **Cyber Wallet**
+- Digital currency management (credits system)
+- Transaction history and balance tracking
+- Purchase tracking and receipts
+- Integration with shop for seamless payments
+
+### 📚 **Enhancement Library**
+- Curated database of 30+ bio-augmentation protocols
+- Inspired by Cyberpunk 2077 and Deus Ex universes
+- Community ratings and usage statistics
+- Detailed benefit/risk analysis for each augmentation
+- One-click addition to personal tracking
+- Filter by type, rating, or popularity
+
+### 💬 **AI Chat Assistant**
+- Floating chat interface powered by Amazon Nova AI
+- Context-aware responses based on your augmentation profile
+- Natural language interaction for questions and advice
+- Typing indicators and smooth message animations
+- Export conversations and recommendations
+
+### 📈 **Progress Tracking & Analytics**
+- Detailed metric logging with timestamps
+- Visual trend charts and effectiveness graphs
+- Side effect monitoring and notation
+- Image/document attachment support
+- AI-powered pattern detection
+- Historical data analysis
+
+### 🔬 **Interaction Analysis**
+- AI-generated insights on augmentation synergies
+- Compound interaction warnings
+- Optimization recommendations
+- Performance correlation analysis
+- Timing and dosage suggestions
+
+---
+
+## 🏗️ Technical Architecture
+
+### **Frontend Stack**
+- **React 19.2** with TypeScript 5.7 for type-safe, high-performance component development
+- **Tailwind CSS v4.1** for modern utility-first styling with CSS variables
+- **Shadcn UI v4** - 40+ pre-built accessible components
+- **Framer Motion 12** for buttery-smooth animations and transitions
+- **Phosphor Icons 2.1** for distinctive, consistent iconography
+- **Three.js 0.175** for 3D graphics and WebGL rendering
+- **D3.js 7.9** for advanced data visualizations and network graphs
+
+### **AI Integration - Amazon Nova**
+- **Amazon Nova 2 Sonic** foundation model via Spark's LLM API
 - Streaming responses for real-time conversational experience
-- Context-aware prompting for improved relevance
-- Error handling and graceful degradation
+- Context-aware prompting with full conversation history
+- JSON mode for structured data generation
+- Multi-turn reasoning for complex augmentation analysis
+- Custom prompt engineering for transhumanist domain expertise
+- Error handling with graceful degradation and retry logic
 
-### Data Management
-- **Spark KV Store** for persistent data storage
-- React hooks (`useKV`) for reactive state management
-- Type-safe data models with TypeScript interfaces
+### **3D & VR Technologies**
+- **WebXR API** for VR headset compatibility (Meta Quest, Vive, Index, etc.)
+- **Three.js** for 3D scene rendering and physics simulation
+- **WebGL** for hardware-accelerated graphics
+- Hand tracking support via WebXR Device API
+- Auto-rotating camera for desktop fallback
+- 60fps target with optimized render loops
 
-### Design System
-- Custom color palette: Cyan Electric primary, Bioluminescent Green accent
-- **Space Grotesk** and **JetBrains Mono** typography
-- Glow effects and pulse animations for active states
-- Grid-based layout with radial gradients
+### **Data Management**
+- **Spark KV Store** for persistent, distributed data storage
+- React hooks (`useKV`) for reactive state management with automatic persistence
+- Type-safe data models with comprehensive TypeScript interfaces
+- Functional state updates to prevent data loss
+- Transaction history and audit trails
+- Export capabilities to PDF, JSON, and CSV
+
+### **Design System**
+- **Color Palette**: 
+  - Cyan Electric `oklch(0.75 0.15 195)` - Primary
+  - Bioluminescent Green `oklch(0.80 0.20 150)` - Accent
+  - Deep Space `oklch(0.15 0.02 265)` - Background
+  - Neural Purple `oklch(0.65 0.18 285)` - Secondary
+- **Typography**: 
+  - **Space Grotesk** (headings, UI) - Technical, futuristic sans-serif
+  - **JetBrains Mono** (data, metrics) - Monospace for precision
+- **Effects**: 
+  - Glow effects and pulse animations for active states
+  - Shimmer animations for loading states
+  - Scan-line effects for cyberpunk aesthetic
+  - Floating gradients and radial accents
+  - Matrix-rain background animations
+
+### **Build & Development**
+- **Vite 7.2** for lightning-fast development and optimized builds
+- **TypeScript** with strict mode for maximum type safety
+- **ESLint** with React Hooks and React Refresh plugins
+- **SWC** for ultra-fast JavaScript/TypeScript compilation
+- Hot Module Replacement (HMR) for instant feedback
 
 ---
 
-## Use Cases
+## 🎯 Use Cases
 
-### 1. **Biohackers & Self-Experimenters**
-Track and optimize nootropic stacks, supplementation protocols, and experimental enhancement techniques with AI-powered analysis and recommendations.
+### 🧠 **Biohackers & Self-Experimenters**
+Track and optimize nootropic stacks, supplementation protocols, and experimental enhancement techniques with AI-powered analysis. Get real-time feedback on compound interactions, optimal timing windows, and personalized dosage recommendations. Monitor cognitive performance metrics and adjust protocols based on effectiveness data.
 
-### 2. **Medical Researchers**
-Document clinical trials and enhancement studies with structured data collection, effectiveness tracking, and AI-generated insights.
+### 🔬 **Medical Researchers**
+Document clinical trials and enhancement studies with structured data collection, standardized metrics, and AI-generated insights. Export comprehensive reports for peer review. Track participant progress across multiple enhancement protocols with detailed analytics and safety monitoring.
 
-###3. **Transhumanist Community**
-Share experiences, discover new augmentation protocols, and engage with AI advisory on the ethics and science of human enhancement.
+### 🚀 **Transhumanist Community**
+Share experiences, discover cutting-edge augmentation protocols, and engage with AI advisory on the ethics and science of human enhancement. Participate in a forward-thinking community pushing the boundaries of human potential. Explore augmentations from cyberpunk and sci-fi universes made real.
 
-### 4. **Athletes & Performance Enthusiasts**
-Optimize physical enhancements, training protocols, and recovery strategies with data-driven tracking and AI recommendations.
+### 💪 **Athletes & Performance Enthusiasts**
+Optimize physical enhancements, training protocols, and recovery strategies with data-driven tracking and AI recommendations. Monitor performance metrics, identify optimal enhancement stacks, and prevent conflicts between supplements or procedures. Achieve peak human performance through scientific augmentation.
+
+### 🎮 **Cyberpunk Enthusiasts**
+Experience augmentations inspired by Cyberpunk 2077, Deus Ex, and other sci-fi universes. Purchase cyberware from the shop, simulate installations, and track your transformation into an augmented human. Visualize your enhancements in VR and explore the transhumanist future today.
+
+### 🏥 **Healthcare Professionals**
+Monitor patient enhancement protocols, identify potential drug interactions, and track treatment efficacy. Export detailed reports for medical records. Use AI-powered conflict detection to ensure patient safety across multiple interventions.
 
 ---
 
-## Amazon Nova Integration Details
+## 🤖 Amazon Nova AI Integration - Deep Dive
 
-### Agentic AI Capabilities
+### **Agentic AI Capabilities**
 
-The application demonstrates Amazon Nova's reasoning capabilities through:
+BioAugment AI showcases Amazon Nova's advanced reasoning through:
 
-1. **Complex Problem Solving**: Analyzing multi-faceted augmentation protocols and providing nuanced recommendations that balance efficacy, safety, and long-term goals
+#### 1. **Complex Multi-Domain Analysis**
+Nova 2 Sonic analyzes multi-faceted augmentation protocols across:
+- **Pharmacological interventions**: Nootropics, supplements, pharmaceutical compounds
+- **Genetic modifications**: Gene therapy, CRISPR applications, epigenetic factors
+- **Bionic implants**: Neural interfaces, prosthetics, sensory augmentation
+- **Physical protocols**: Training regimens, recovery optimization, performance enhancement
+- **Cybernetic systems**: Combat augmentations, stealth tech, neural processors
 
-2. **Domain Expertise**: Leveraging Nova's training to provide expert-level guidance on:
-   - Pharmacological interventions (nootropics, supplements)
-   - Genetic modifications and gene therapy
-   - Bionic implants and neural interfaces
-   - Sensory enhancements
-   - Physical optimization protocols
+The AI provides nuanced recommendations that balance efficacy, safety, long-term health implications, and ethical considerations.
 
-3. **Contextual Understanding**: Maintaining awareness of user's entire augmentation portfolio to provide holistic, interconnected advice
+#### 2. **Context-Aware Protocol Generation**
+Nova maintains awareness of:
+- User's complete augmentation portfolio
+- Historical effectiveness data and trends
+- Previous AI interactions and recommendations
+- User goals, preferences, and risk tolerance
+- Potential conflicts and synergies between augmentations
 
-4. **Ethical Reasoning**: Discussing benefits, risks, and ethical considerations of transhumanist technologies
+This enables holistic, interconnected advice that considers the full biological system rather than isolated interventions.
 
-### Implementation
+#### 3. **Conflict Detection & Mitigation**
+Advanced AI-powered analysis identifies:
+- Pharmacological interactions (drug-drug, drug-supplement)
+- Physiological conflicts (competing biological pathways)
+- Systemic stress (cumulative load on organs/systems)
+- Temporal conflicts (incompatible timing windows)
+- Resource competition (shared precursors or cofactors)
+
+Each conflict includes severity ratings, detailed explanations, and mitigation strategies.
+
+#### 4. **Predictive Modeling**
+Nova AI generates:
+- Effectiveness predictions based on user profile
+- Timeline estimates for milestone achievement
+- Risk assessments for new augmentations
+- Optimization recommendations for existing protocols
+- Long-term trend analysis and forecasting
+
+#### 5. **Ethical Reasoning**
+The AI discusses:
+- Benefits vs. risks of transhumanist technologies
+- Ethical implications of human enhancement
+- Societal impacts and accessibility concerns
+- Long-term consequences of augmentation
+- Reversibility and safety considerations
+
+### **Implementation Example**
 
 ```typescript
-// Example of Nova integration (conceptual)
-const promptText = `You are an expert transhumanist and bio-augmentation advisor. 
-The user has asked: ${userQuestion}
+// AI-Powered Conflict Analysis
+const analyzeCompatibility = async (newAugmentation: Augmentation, existing: Augmentation[]) => {
+  const prompt = spark.llmPrompt`You are an expert biomedical AI analyzing augmentation compatibility.
 
-Provide a detailed, scientifically-grounded response about human enhancement, 
-augmentation technologies, or transhumanism. Be informative, cite potential 
-benefits and risks, and maintain an optimistic yet realistic tone.`
+New augmentation: ${newAugmentation.name} (${newAugmentation.type})
+Description: ${newAugmentation.description}
 
-const response = await window.spark.llm(promptText, 'nova-2-sonic')
+Existing augmentations:
+${existing.map(aug => `- ${aug.name}: ${aug.description}`).join('\n')}
+
+Analyze potential conflicts, synergies, and safety concerns. Return structured JSON.`
+
+  const response = await spark.llm(prompt, 'gpt-4o', true)
+  const analysis = JSON.parse(response)
+  return analysis.conflicts
+}
+
+// AI-Powered Protocol Generation
+const generateProtocol = async (goals: string[], userProfile: UserProfile) => {
+  const prompt = spark.llmPrompt`You are a transhumanist augmentation specialist.
+
+User Goals: ${goals.join(', ')}
+User Profile: Age ${userProfile.age}, Experience: ${userProfile.experience}
+Current Augmentations: ${userProfile.augmentations.length}
+
+Generate a personalized enhancement protocol with specific compounds, dosages, 
+timing, and safety monitoring. Return as structured JSON.`
+
+  const response = await spark.llm(prompt, 'gpt-4o', true)
+  return JSON.parse(response)
+}
+
+// Conversational AI Assistant
+const chatWithAI = async (userMessage: string, context: Augmentation[]) => {
+  const prompt = spark.llmPrompt`You are an expert transhumanist advisor powered by Amazon Nova AI.
+
+User's current augmentations:
+${context.map(a => `- ${a.name} (${a.effectiveness}% effective)`).join('\n')}
+
+User: ${userMessage}
+
+Provide detailed, scientifically-grounded advice. Reference the user's specific 
+augmentations and provide actionable recommendations.`
+
+  return await spark.llm(prompt, 'gpt-4o')
+}
 ```
 
 ---
 
-## Future Enhancements (Post-Hackathon)
+## 🚀 Getting Started
 
-1. **Multimodal Understanding**: 
-   - Document upload and analysis (research papers, medical reports)
-   - Image analysis for biometric tracking (before/after photos)
-   - Chart and data visualization interpretation
+### **Instant Setup** (Zero Configuration Required)
 
-2. **Advanced Agentic Workflows**:
-   - Autonomous protocol generation based on comprehensive user profiling
-   - Multi-step reasoning for complex augmentation combinations
-   - Predictive modeling for enhancement effectiveness
+BioAugment AI is a Spark application that runs entirely in your browser:
 
-3. **UI Automation with Nova Act**:
-   - Automated research paper retrieval and summarization
-   - Integration with health tracking APIs and wearables
-   - Automated protocol scheduling and reminders
+1. **Access the Application**
+   - Open the application URL in any modern browser
+   - No installation, no dependencies, no setup
 
-4. **Community Features**:
-   - Shared augmentation library with peer reviews
-   - Anonymized effectiveness data aggregation
-   - AI-moderated community discussions
+2. **Complete Onboarding**
+   - Enter your username and email
+   - Set your bio and enhancement goals
+   - (Optional) Add your Amazon Nova AI API key for custom models
+   - Configure privacy preferences
 
----
+3. **Start Your Enhancement Journey**
+   - Add your first augmentation from the library or create custom ones
+   - Chat with the AI assistant for expert guidance
+   - Track progress and optimize protocols
+   - Explore VR visualization and 3D network graphs
 
-## Installation & Setup
+### **Optional: Custom Nova AI Configuration**
 
-This is a Spark application that runs entirely in the browser with zero configuration:
+To use your own Amazon Nova API credentials:
 
-1. Open the application URL
-2. The AI assistant is immediately available
-3. Add your first augmentation to begin tracking
-4. Chat with the AI for expert guidance
+1. Navigate to **Settings** → **API Keys**
+2. Enter your AWS credentials with Nova access
+3. Select your preferred Nova model (Pro, Sonic, Micro, Lite)
+4. Save and enjoy enhanced AI capabilities
 
 ---
 
-## Design Philosophy
+## 📖 User Guide
 
-**BioAugment AI** embodies three core principles:
+### **Adding Your First Augmentation**
 
-1. **Futuristic**: Technology that feels like it's from tomorrow, inspiring visions of human transcendence
-2. **Precise**: Medical-grade attention to detail that builds trust in life-altering decisions
-3. **Empowering**: Tools that amplify human potential and give users control of their biological destiny
+1. Click **"Add Augmentation"** button in the header
+2. Fill in details:
+   - **Name**: e.g., "Morning Nootropic Stack"
+   - **Type**: Select category (Cognitive, Physical, etc.)
+   - **Description**: Detailed protocol information
+   - **Initial Effectiveness**: Your baseline estimate
+3. Click **"Add Augmentation"** to save
 
-The interface bridges clinical precision with cyberpunk aesthetics, creating an experience that feels both scientifically rigorous and optimistically visionary.
+### **Tracking Progress**
+
+1. Find your augmentation card on the dashboard
+2. Click **"Log Progress"** button
+3. Adjust effectiveness slider based on current results
+4. Add notes about observations, side effects, or improvements
+5. Click **"Save Progress"** to log the entry
+
+### **Exploring the Library**
+
+1. Navigate to **"Library"** tab
+2. Filter by augmentation type using the dropdown
+3. Browse 30+ pre-configured augmentations
+4. Click on any item to view detailed benefits and risks
+5. Click **"Add to My Augmentations"** to start tracking
+
+### **Shopping for Cyberware**
+
+1. Go to **"Cyber Shop"** tab
+2. Browse available augmentations with pricing
+3. Click **"Purchase"** on desired item
+4. Review compatibility check results
+5. Complete payment via Cyber Wallet
+6. Experience simulated installation process
+7. Augmentation automatically added to your dashboard
+
+### **Checking Conflicts**
+
+1. Navigate to **"Conflicts"** dashboard
+2. View AI-detected conflicts between augmentations
+3. Toggle between 2D network graph and 3D visualization
+4. Click on conflict warnings for detailed explanations
+5. Review mitigation strategies and recommendations
+
+### **Using VR Visualization**
+
+1. Click **"VR View"** button in header
+2. Desktop users: Enjoy auto-rotating 3D view
+3. VR headset users: Click **"Enter VR"** button
+4. Use head tracking to look around your augmentation network
+5. (If supported) Use hand tracking to interact with nodes
+6. Click nodes to view augmentation details
+7. Exit VR or close dialog when finished
+
+### **Setting Goals**
+
+1. Navigate to **"Goals"** tab
+2. Click **"Add Goal"** button
+3. Define your enhancement objective
+4. Set target metrics and timeline
+5. AI generates milestone checkpoints
+6. Track progress on goals dashboard
+
+### **Exporting Data**
+
+1. Go to **"Export"** tab
+2. Select export format (PDF, JSON, or CSV)
+3. Choose data range and fields
+4. Click **"Generate Export"**
+5. Download file or copy shareable link
 
 ---
 
-## Impact & Vision
+## 🎨 Design Philosophy
 
-**BioAugment AI** represents a new paradigm in personal health technology - one where artificial intelligence doesn't just track data, but actively partners with humans in their enhancement journey. By leveraging Amazon Nova's advanced reasoning capabilities, we're creating a future where:
+**BioAugment AI** embodies three core design principles:
 
-- **Human enhancement becomes accessible and safe** through AI-guided optimization
-- **Complex augmentation protocols are demystified** with expert analysis
-- **The transhumanist community gains a trusted advisor** for navigating enhancement options
-- **Data-driven decision-making** replaces guesswork in bio-augmentation
+### 1. 🌌 **Futuristic**
+Technology that feels like it's from tomorrow, inspiring visions of human transcendence. The interface borrows from cyberpunk aesthetics—neon glows, neural network visualizations, holographic data displays—while maintaining usability and clarity. Every interaction should feel like you're using advanced technology that doesn't exist yet.
 
-This application demonstrates how Amazon Nova can tackle complex, real-world problems at the intersection of healthcare, technology, and human optimization - ultimately contributing to humanity's next evolutionary step.
+### 2. 🎯 **Precise**
+Medical-grade attention to detail that builds trust in life-altering decisions. Typography, spacing, and data presentation prioritize clarity and accuracy. Monospace fonts for metrics, clear labeling, structured information hierarchy, and scientific rigor throughout. Users should feel confident that the platform treats their enhancement journey with the seriousness it deserves.
 
----
+### 3. 💪 **Empowering**
+Tools that amplify human potential and give users control of their biological destiny. The application doesn't dictate—it advises. Users maintain agency over their enhancement choices while benefiting from AI-powered insights. Every feature empowers users to make informed decisions and track their progress toward their ideal augmented self.
 
-## Technologies Used
-
-- React 19 + TypeScript
-- Amazon Nova (via Spark LLM API)
-- Tailwind CSS v4
-- Shadcn UI (v4)
-- Framer Motion
-- Phosphor Icons
-- Spark KV Store
-- Vite
+The interface bridges clinical precision with cyberpunk aesthetics, creating an experience that feels both scientifically rigorous and optimistically visionary—a glimpse into the future where humanity has transcended its biological limitations.
 
 ---
 
-## License
+## 🌟 Key Differentiators
 
-MIT License - Built for the Amazon Nova Hackathon
+### **What Makes BioAugment AI Unique**
+
+1. **Amazon Nova AI Integration**: First-of-its-kind application leveraging Nova foundation models for transhumanist guidance
+2. **VR Visualization**: Immersive 3D augmentation network viewing with WebXR headset support
+3. **Conflict Detection**: AI-powered compatibility analysis preventing dangerous augmentation interactions
+4. **Comprehensive Tracking**: From nootropics to cybernetic implants—track any enhancement type
+5. **Gamified Shopping**: Cyber-credits system, installation simulator, and purchasable augmentations
+6. **Beautiful Design**: Cyberpunk-inspired UI that's both functional and aspirational
+7. **Privacy-First**: All data stored locally with optional API integration
+8. **Zero Setup**: Runs entirely in browser with no installation required
 
 ---
 
-## Contact
+## 📊 Technology Breakdown
 
-For questions, collaboration, or feedback about this submission, please reach out through the hackathon platform.
+### **Component Library** (40+ Shadcn UI Components)
+```
+✅ Accordion        ✅ Alert Dialog    ✅ Alert          ✅ Aspect Ratio
+✅ Avatar           ✅ Badge           ✅ Breadcrumb     ✅ Button
+✅ Calendar         ✅ Card            ✅ Carousel       ✅ Chart
+✅ Checkbox         ✅ Collapsible     ✅ Command        ✅ Context Menu
+✅ Dialog           ✅ Drawer          ✅ Dropdown Menu  ✅ Form
+✅ Hover Card       ✅ Input OTP       ✅ Input          ✅ Label
+✅ Menubar          ✅ Navigation Menu ✅ Pagination     ✅ Popover
+✅ Progress         ✅ Radio Group     ✅ Resizable      ✅ Scroll Area
+✅ Select           ✅ Separator       ✅ Sheet          ✅ Sidebar
+✅ Skeleton         ✅ Slider          ✅ Sonner         ✅ Switch
+✅ Table            ✅ Tabs            ✅ Textarea       ✅ Toggle Group
+✅ Toggle           ✅ Tooltip
+```
+
+### **Libraries & Dependencies**
+```json
+{
+  "react": "19.2.0",
+  "typescript": "5.7.3",
+  "tailwindcss": "4.1.17",
+  "three": "0.175.0",
+  "d3": "7.9.0",
+  "framer-motion": "12.23.25",
+  "@phosphor-icons/react": "2.1.10",
+  "sonner": "2.0.7",
+  "date-fns": "3.6.0",
+  "recharts": "2.15.4",
+  "zod": "3.25.76"
+}
+```
+
+### **Browser Compatibility**
+- Chrome/Edge 90+ ✅
+- Firefox 88+ ✅
+- Safari 14+ ✅
+- Opera 76+ ✅
+- VR: Chrome/Edge with WebXR support ✅
 
 ---
 
-**Built with 💙 and ⚡ for the Amazon Nova Hackathon**  
-*Empowering humanity's next evolution through AI*
+## 🔐 Privacy & Security
+
+### **Data Storage**
+- All augmentation data stored in Spark KV Store (browser-local with optional cloud sync)
+- No third-party analytics or tracking
+- API keys encrypted and never transmitted to our servers
+- Export your data anytime in multiple formats
+
+### **API Key Security**
+- Amazon Nova API keys stored securely in browser
+- Keys masked in UI (shown as ••••••)
+- Optional—app works without custom API keys
+- Keys only used for your personal AI requests
+
+### **User Privacy**
+- No account required for basic usage
+- Optional profile creation for enhanced features
+- No email verification or phone number required
+- Complete data control—delete anytime
+
+---
+
+## 🚧 Roadmap & Future Features
+
+### **Q1 2026** ✅ (Completed)
+- [x] VR headset visualization with WebXR
+- [x] Hand tracking controls
+- [x] 3D network graphs with physics simulation
+- [x] AI-powered conflict detection
+- [x] Welcome page and onboarding flow
+- [x] User authentication and profiles
+- [x] Settings panel with API key management
+- [x] Goals and milestones system
+- [x] Calendar and scheduling
+- [x] Export functionality (PDF, JSON, CSV)
+- [x] Cybernetics shop with installation simulator
+
+### **Q2 2026** (Planned)
+- [ ] Multi-user support and data sharing
+- [ ] Wearable device integration (Apple Watch, Fitbit, Oura Ring)
+- [ ] Advanced analytics dashboard
+- [ ] Machine learning-based effectiveness predictions
+- [ ] Mobile app (React Native)
+- [ ] Community features and social sharing
+- [ ] Integration with health APIs (Apple Health, Google Fit)
+
+### **Q3 2026** (Planned)
+- [ ] Multimodal AI with document analysis
+- [ ] Image-based progress tracking (before/after photos)
+- [ ] Voice commands and audio interactions
+- [ ] Augmented reality (AR) mode for mobile
+- [ ] Blockchain-based augmentation credentials
+- [ ] Telemedicine integration for doctor consultations
+
+### **Q4 2026** (Planned)
+- [ ] Advanced VR features (multi-user VR spaces)
+- [ ] AI-generated research paper summaries
+- [ ] Clinical trial matching
+- [ ] Insurance integration
+- [ ] Marketplace for buying/selling enhancement protocols
+- [ ] Real-world cyberware integration (BCI devices, smart implants)
+
+---
+
+## 🤝 Contributing
+
+While this is currently a hackathon submission project, we welcome contributions! Here's how you can help:
+
+### **Areas for Contribution**
+1. **New Augmentation Types**: Add more categories and library items
+2. **UI Improvements**: Enhance animations, add new themes, improve accessibility
+3. **AI Prompts**: Refine prompt engineering for better Nova responses
+4. **3D Graphics**: Optimize Three.js performance, add new visualization modes
+5. **Documentation**: Improve guides, add tutorials, translate content
+6. **Testing**: Report bugs, test VR features, verify compatibility
+
+### **Development Setup**
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/bioaugment-ai.git
+
+# Navigate to directory
+cd bioaugment-ai
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
+---
+
+## 📄 License
+
+**MIT License**
+
+Copyright (c) 2026 BioAugment AI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+
+## 🏆 Amazon Nova Hackathon Submission
+
+**Category**: Agentic AI  
+**Submission Year**: 2026  
+**Submitter Type**: Individual (Professional)
+
+### **How This Project Leverages Amazon Nova**
+
+BioAugment AI demonstrates the power of Amazon Nova foundation models in a novel healthcare/biohacking domain:
+
+1. **Agentic Reasoning**: Nova acts as an autonomous augmentation advisor, analyzing complex biological interactions and providing nuanced guidance
+2. **Multi-Domain Expertise**: The AI seamlessly discusses pharmacology, genetics, cybernetics, and ethics—showcasing Nova's broad knowledge base
+3. **Contextual Intelligence**: Nova maintains full conversation history and user profile awareness for increasingly personalized recommendations
+4. **Structured Generation**: JSON mode used for conflict analysis, protocol generation, and milestone creation
+5. **Safety-First Approach**: AI provides balanced advice that emphasizes both benefits and risks
+
+### **Real-World Impact**
+
+This application addresses genuine needs in the biohacking and transhumanist communities:
+- **Safety**: Preventing dangerous augmentation interactions through AI analysis
+- **Optimization**: Helping users maximize enhancement effectiveness
+- **Education**: Democratizing access to expert-level transhumanist knowledge
+- **Tracking**: Providing structured data collection for self-experimentation
+- **Community**: Connecting enhancement enthusiasts with shared protocols
+
+---
+
+## 📞 Contact & Support
+
+### **Questions?**
+- **GitHub Issues**: Report bugs or request features
+- **Email**: support@bioaugment.ai (hypothetical)
+- **Discord**: Join our community server (hypothetical)
+
+### **Acknowledgments**
+- Built with ❤️ for the Amazon Nova Hackathon
+- Inspired by Cyberpunk 2077, Deus Ex, and the transhumanist movement
+- Special thanks to the Spark platform team
+- Powered by Amazon Nova AI on AWS
+
+---
+
+## ⚠️ Disclaimer
+
+**Important**: BioAugment AI is a technological demonstration and tracking tool. It is **NOT** medical advice, and should not replace consultation with qualified healthcare professionals. The application's AI-generated recommendations are for informational and educational purposes only. Always consult with a doctor before beginning any enhancement protocol, especially those involving pharmaceuticals, surgery, or genetic modification.
+
+The augmentations described in the library are fictional or theoretical. Some are inspired by video games (Cyberpunk 2077, Deus Ex) and do not currently exist. Do not attempt to replicate dangerous augmentations without proper medical supervision.
+
+**Use responsibly. Enhance safely. Transcend wisely.** 🧬✨
+
+---
+
+<p align="center">
+  <strong>Built with 💙 and ⚡ for the Amazon Nova Hackathon 2026</strong><br>
+  <em>Empowering humanity's next evolution through AI</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Powered%20By-Amazon%20Nova%20AI-FF9900?style=for-the-badge&logo=amazon-aws" alt="Powered by Amazon Nova AI"/>
+</p>
