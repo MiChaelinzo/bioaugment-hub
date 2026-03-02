@@ -25,7 +25,8 @@ import { ScheduleCalendar } from '@/components/ScheduleCalendar'
 import { WelcomePage } from '@/components/WelcomePage'
 import { OnboardingFlow } from '@/components/OnboardingFlow'
 import { SettingsPanel } from '@/components/SettingsPanel'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon } from '@phosphor-icons/react'
+import { ConflictsDashboard } from '@/components/ConflictsDashboard'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -928,6 +929,10 @@ function MainApp({
                 <ChatCircle size={18} className="mr-2" />
                 Dashboard
               </TabsTrigger>
+              <TabsTrigger value="conflicts" className="data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">
+                <ShieldWarning size={18} className="mr-2" />
+                Conflicts
+              </TabsTrigger>
               <TabsTrigger value="goals" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Target size={18} className="mr-2" />
                 Goals
@@ -999,6 +1004,10 @@ function MainApp({
                   </div>
                 )}
               </div>
+            </TabsContent>
+
+            <TabsContent value="conflicts" className="space-y-6">
+              <ConflictsDashboard augmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="goals" className="space-y-6">
