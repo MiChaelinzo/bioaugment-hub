@@ -26,7 +26,8 @@ import { WelcomePage } from '@/components/WelcomePage'
 import { OnboardingFlow } from '@/components/OnboardingFlow'
 import { SettingsPanel } from '@/components/SettingsPanel'
 import { ConflictsDashboard } from '@/components/ConflictsDashboard'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning } from '@phosphor-icons/react'
+import { VRVisualization } from '@/components/VRVisualization'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -129,6 +130,7 @@ function MainApp({
   const [showWallet, setShowWallet] = useState(false)
   const [showPaymentDialog, setShowPaymentDialog] = useState(false)
   const [showCompatibilityChecker, setShowCompatibilityChecker] = useState(false)
+  const [showVRVisualization, setShowVRVisualization] = useState(false)
   
   const [wallet] = useKV<WalletData>('cyber-wallet', {
     balance: 150000,
@@ -867,6 +869,14 @@ function MainApp({
               </div>
               <div className="flex gap-3 items-center">
                 <Button
+                  onClick={() => setShowVRVisualization(true)}
+                  variant="outline"
+                  className="border-accent/50 hover:bg-accent/10 hover:border-accent glow-accent"
+                >
+                  <CubeFocus size={20} weight="duotone" className="mr-2 text-accent" />
+                  VR View
+                </Button>
+                <Button
                   onClick={() => setShowWallet(true)}
                   variant="outline"
                   className="border-primary/30 hover:bg-primary/10"
@@ -1413,6 +1423,12 @@ function MainApp({
       />
 
       <FloatingChat augmentations={augmentations || []} />
+
+      <VRVisualization
+        augmentations={augmentations || []}
+        isOpen={showVRVisualization}
+        onClose={() => setShowVRVisualization(false)}
+      />
 
       <Toaster position="bottom-right" theme="dark" />
     </div>

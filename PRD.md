@@ -12,6 +12,13 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 
 ## Essential Features
 
+### VR Headset Visualization (NEW - 2026)
+- **Functionality**: Fully immersive VR experience for visualizing augmentation networks in 3D space using WebXR API. Compatible with Meta Quest, HTC Vive, Valve Index, and any WebXR-enabled headset. Each augmentation appears as a glowing, color-coded sphere with detailed labels, orbiting the user. Desktop fallback with auto-rotating camera for non-VR viewing.
+- **Purpose**: Provide an unprecedented, immersive way to understand complex augmentation relationships, synergies, and conflicts in true 3D space
+- **Trigger**: User clicks "VR View" button in header
+- **Progression**: Click VR View → System checks for WebXR support → Shows 3D visualization with auto-rotating camera → User can enter VR mode with headset → Immersive experience with natural head tracking → Exit VR or close dialog
+- **Success criteria**: VR mode launches within 2 seconds, headset tracking is smooth and responsive, augmentations render correctly with labels, desktop fallback provides beautiful 3D experience, no motion sickness triggers
+
 ### Welcome Page & User Onboarding (NEW)
 - **Functionality**: Beautiful welcome screen with animated introduction to BioAugment AI, followed by multi-step onboarding flow collecting user profile, goals, API keys, and preferences
 - **Purpose**: Create an engaging first-time experience and establish user identity and preferences
