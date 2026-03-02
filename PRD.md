@@ -12,6 +12,27 @@ This is a sophisticated health-tech platform requiring multiple interconnected f
 
 ## Essential Features
 
+### Welcome Page & User Onboarding (NEW)
+- **Functionality**: Beautiful welcome screen with animated introduction to BioAugment AI, followed by multi-step onboarding flow collecting user profile, goals, API keys, and preferences
+- **Purpose**: Create an engaging first-time experience and establish user identity and preferences
+- **Trigger**: First-time visitors or users without completed profiles
+- **Progression**: Welcome splash screen → Username/email signup → Bio & goals → Nova AI API key (optional) → Privacy preferences → Dashboard
+- **Success criteria**: Smooth animations, clear progress indicators, all data persisted correctly, optional fields skippable
+
+### User Authentication & Profile Management (NEW)
+- **Functionality**: Persistent user profiles with login/logout capability, profile editing, and secure API key storage
+- **Purpose**: Personalize the experience and secure user data
+- **Trigger**: App launch checks for existing profile, Settings page for profile management
+- **Progression**: Check for profile → Show welcome if none → Load dashboard if profile exists → Settings accessible from user menu
+- **Success criteria**: Profile data persists between sessions, logout clears active session, API keys stored securely
+
+### Settings Panel (NEW)
+- **Functionality**: Comprehensive settings interface with tabs for Profile, API Keys, and Privacy preferences
+- **Purpose**: Give users control over their account, integrations, and privacy settings
+- **Trigger**: User clicks Settings from dropdown menu or tabs
+- **Progression**: Navigate to settings → Select tab → Edit information → Save → Confirmation toast
+- **Success criteria**: All changes save correctly, API key masking works, form validation prevents errors
+
 ### AI-Powered Augmentation Analysis (Amazon Nova AI)
 - **Functionality**: Uses Amazon Nova 2 Sonic foundation model to analyze user-described augmentations and provide intelligent insights, risks, benefits, and optimization strategies. Specialized in nootropic stack optimization with detailed compound synergy analysis.
 - **Purpose**: Enables users to make informed decisions about enhancement protocols with AI-generated guidance powered by Nova's advanced reasoning capabilities

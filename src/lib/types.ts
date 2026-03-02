@@ -171,3 +171,28 @@ export interface CompatibilityReport {
   missingPrerequisites: string[]
   timestamp: string
 }
+
+export interface UserProfile {
+  id: string
+  username: string
+  email: string
+  createdAt: string
+  onboardingCompleted: boolean
+  apiKeys: {
+    novaAI?: string
+  }
+  preferences: {
+    notifications: boolean
+    privacyMode: boolean
+    dataSharing: boolean
+  }
+  bio?: string
+  goals?: string[]
+}
+
+export interface OnboardingStep {
+  id: string
+  title: string
+  description: string
+  completed: boolean
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Toaster, toast } from 'sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -22,11 +22,66 @@ import { DynamicBackground } from '@/components/DynamicBackground'
 import { GoalsPanel } from '@/components/GoalsPanel'
 import { ExportPanel } from '@/components/ExportPanel'
 import { ScheduleCalendar } from '@/components/ScheduleCalendar'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank } from '@phosphor-icons/react'
-import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData } from '@/lib/types'
+import { WelcomePage } from '@/components/WelcomePage'
+import { OnboardingFlow } from '@/components/OnboardingFlow'
+import { SettingsPanel } from '@/components/SettingsPanel'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon } from '@phosphor-icons/react'
+import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 function App() {
+  const [userProfile, setUserProfile] = useKV<UserProfile | null>('user-profile', null)
+  const [showOnboarding, setShowOnboarding] = useState(false)
+
+  const handleWelcomeComplete = (username: string, email: string) => {
+    const profile: Partial<UserProfile> = {
+      id: Date.now().toString(),
+      username,
+      email,
+      createdAt: new Date().toISOString(),
+      onboardingCompleted: false,
+    }
+    setUserProfile(profile as UserProfile)
+    setShowOnboarding(true)
+  }
+
+  const handleOnboardingComplete = (completedProfile: UserProfile) => {
+    setUserProfile(completedProfile)
+    setShowOnboarding(false)
+    toast.success('Welcome to BioAugment AI!')
+  }
+
+  const handleLogout = () => {
+    setUserProfile(null)
+    toast.success('Logged out successfully')
+  }
+
+  if (!userProfile) {
+    return <WelcomePage onComplete={handleWelcomeComplete} />
+  }
+
+  if (!userProfile.onboardingCompleted || showOnboarding) {
+    return (
+      <OnboardingFlow
+        userProfile={userProfile}
+        onComplete={handleOnboardingComplete}
+      />
+    )
+  }
+
+  return <MainApp userProfile={userProfile} onLogout={handleLogout} onUpdateProfile={setUserProfile} />
+}
+
+function MainApp({ 
+  userProfile, 
+  onLogout, 
+  onUpdateProfile 
+}: { 
+  userProfile: UserProfile
+  onLogout: () => void
+  onUpdateProfile: (profile: UserProfile) => void
+}) {
   const [augmentations, setAugmentations] = useKV<Augmentation[]>('augmentations', [
     {
       id: 'demo-1',
@@ -809,7 +864,7 @@ function App() {
                 <p className="text-muted-foreground mt-1">Transhumanist Enhancement Platform</p>
                 <p className="text-xs text-primary/80 mt-0.5 font-medium">Powered by Amazon Nova AI</p>
               </div>
-              <div className="flex gap-3">
+              <div className="flex gap-3 items-center">
                 <Button
                   onClick={() => setShowWallet(true)}
                   variant="outline"
@@ -830,6 +885,37 @@ function App() {
                   <Plus size={20} weight="bold" className="mr-2" />
                   Add Augmentation
                 </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      className="border-primary/30 hover:bg-primary/10 w-10 h-10 p-0 rounded-full"
+                    >
+                      <UserIcon size={20} weight="fill" className="text-primary" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 bg-card border-primary/30">
+                    <div className="px-2 py-1.5">
+                      <p className="text-sm font-semibold text-foreground">{userProfile.username}</p>
+                      <p className="text-xs text-muted-foreground">{userProfile.email}</p>
+                    </div>
+                    <DropdownMenuSeparator className="bg-border" />
+                    <DropdownMenuItem
+                      onClick={() => setActiveTab('settings')}
+                      className="cursor-pointer"
+                    >
+                      <Gear size={16} className="mr-2" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={onLogout}
+                      className="cursor-pointer text-destructive focus:text-destructive"
+                    >
+                      <SignOut size={16} className="mr-2" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </div>
@@ -865,6 +951,10 @@ function App() {
               <TabsTrigger value="export" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Download size={18} className="mr-2" />
                 Export
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Gear size={18} className="mr-2" />
+                Settings
               </TabsTrigger>
               <TabsTrigger value="planned" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 Planned
@@ -1036,6 +1126,10 @@ function App() {
                 </div>
                 <CyberShop items={cyberShopItems} onPurchase={handlePurchaseItem} />
               </div>
+            </TabsContent>
+
+            <TabsContent value="settings" className="space-y-6">
+              <SettingsPanel userProfile={userProfile} onUpdate={onUpdateProfile} />
             </TabsContent>
 
             <TabsContent value="planned">
