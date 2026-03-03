@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Download, Share, FileText, FileCsv, FileCode, Link } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
+import { invokeNova } from '@/lib/nova-client'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
 
@@ -103,7 +104,7 @@ Include:
 Use proper medical documentation formatting.`
 
     try {
-      const response = await window.spark.llm(promptText, 'gpt-4o', false)
+      const response = await invokeNova(promptText)
       
       const blob = new Blob([response], { type: 'text/markdown' })
       downloadFile(blob, `bioaugment-report-${Date.now()}.md`)

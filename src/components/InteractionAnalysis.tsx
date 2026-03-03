@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Sparkle, Clock, Warning, CheckCircle, Info } from '@phosphor-icons/react'
 import { Augmentation, InteractionAnalysis as IInteractionAnalysis, TimingRecommendation } from '@/lib/types'
+import { invokeNova } from '@/lib/nova-client'
 import { motion } from 'framer-motion'
 
 interface InteractionAnalysisProps {
@@ -68,7 +69,7 @@ Return ONLY a valid JSON object with this exact structure:
   ]
 }`
 
-      const response = await window.spark.llm(prompt, 'gpt-4o', true)
+      const response = await invokeNova(prompt, true)
       const data = JSON.parse(response)
 
       setInteractions(data.interactions || [])

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Target, Plus, TrendUp, Trophy, CheckCircle, Calendar, Trash, Sparkle } from '@phosphor-icons/react'
+import { invokeNova } from '@/lib/nova-client'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
 
@@ -99,7 +100,7 @@ Example format:
   ]
 }`
 
-      const response = await window.spark.llm(promptText, 'gpt-4o', true)
+      const response = await invokeNova(promptText, true)
       const data = JSON.parse(response)
       
       if (!data.milestones || !Array.isArray(data.milestones)) {
