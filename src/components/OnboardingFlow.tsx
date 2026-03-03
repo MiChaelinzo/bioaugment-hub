@@ -115,30 +115,49 @@ export function OnboardingFlow({ userProfile, onComplete }: OnboardingFlowProps)
       icon: Key,
       content: (
         <div className="space-y-4">
-          <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-            <div className="flex items-start gap-3 mb-3">
-              <Sparkle size={24} className="text-primary mt-1" weight="duotone" />
+          <div className="p-5 bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 border border-primary/30 rounded-xl">
+            <div className="flex items-start gap-3 mb-4">
+              <div className="p-2 rounded-lg bg-primary/20">
+                <Sparkle size={24} className="text-primary" weight="duotone" />
+              </div>
               <div>
-                <h4 className="font-semibold text-foreground mb-1">Amazon Nova AI Integration</h4>
+                <h4 className="font-semibold text-foreground mb-1 text-lg">Amazon Nova AI Integration</h4>
                 <p className="text-sm text-muted-foreground">
-                  Add your Nova AI API key to unlock advanced augmentation analysis, protocol generation, and personalized recommendations.
+                  Add your Nova AI API key to unlock advanced augmentation analysis, protocol generation, and personalized recommendations powered by AWS.
                 </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              <div className="p-3 bg-background/50 rounded-lg border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">AI Analysis</div>
+                <div className="text-sm font-semibold text-primary">Enabled</div>
+              </div>
+              <div className="p-3 bg-background/50 rounded-lg border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">Protocol Gen</div>
+                <div className="text-sm font-semibold text-accent">Real-time</div>
+              </div>
+              <div className="p-3 bg-background/50 rounded-lg border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">Conflicts</div>
+                <div className="text-sm font-semibold text-primary">Auto-detect</div>
               </div>
             </div>
           </div>
           <div>
-            <Label htmlFor="api-key">Nova AI API Key (Optional)</Label>
+            <Label htmlFor="api-key" className="text-base">Nova AI API Key (Optional)</Label>
             <Input
               id="api-key"
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Enter your Nova AI API key"
-              className="bg-background border-input font-mono"
+              placeholder="sk-nova-••••••••••••••••••••"
+              className="bg-background border-input font-mono text-sm mt-2"
             />
-            <p className="text-xs text-muted-foreground mt-2">
-              You can add or update this later in Settings. Your key is stored securely and never shared.
-            </p>
+            <div className="flex items-start gap-2 mt-3 p-3 bg-secondary/30 rounded-lg border border-border/50">
+              <ShieldCheck size={16} className="text-accent mt-0.5" weight="fill" />
+              <p className="text-xs text-muted-foreground">
+                Your API key is encrypted and stored securely locally. It's never transmitted except directly to AWS Nova AI services. You can update or remove it anytime in Settings.
+              </p>
+            </div>
           </div>
         </div>
       ),
