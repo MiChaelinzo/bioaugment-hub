@@ -43,6 +43,10 @@ function App() {
       email,
       createdAt: new Date().toISOString(),
       onboardingCompleted: false,
+      twoFactorAuth: {
+        enabled: false,
+        method: 'none',
+      },
     }
     setUserProfile(profile as UserProfile)
     setShowOnboarding(true)

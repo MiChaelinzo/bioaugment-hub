@@ -188,6 +188,13 @@ export interface UserProfile {
   }
   bio?: string
   goals?: string[]
+  twoFactorAuth?: {
+    enabled: boolean
+    secret?: string
+    backupCodes?: string[]
+    lastVerified?: string
+    method: '2fa-app' | 'none'
+  }
 }
 
 export interface OnboardingStep {
