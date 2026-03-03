@@ -1,4 +1,5 @@
 import { Augmentation, CompatibilityIssue } from '@/lib/types'
+import { invokeNova } from '@/lib/nova-client'
 
 export async function analyzeAugmentationConflicts(
   augmentations: Augmentation[]
@@ -49,7 +50,7 @@ Return a JSON object with this structure:
   ]
 }`
 
-    const response = await window.spark.llm(promptText, 'gpt-4o', true)
+    const response = await invokeNova(promptText, true)
     const result = JSON.parse(response) as {
       conflicts: Array<{
         augmentation1Id: string

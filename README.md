@@ -175,9 +175,9 @@ The application leverages **Amazon Nova 2 Sonic** foundation model as an intelli
 - **D3.js 7.9** for advanced data visualizations and network graphs
 
 ### **AI Integration - Amazon Nova**
-- **Amazon Nova 2 Sonic** foundation model via Spark's LLM API
-- Streaming responses for real-time conversational experience
-- Context-aware prompting with full conversation history
+- **Amazon Nova Lite** foundation model via **AWS Bedrock Converse API**
+- Express.js backend server calling `@aws-sdk/client-bedrock-runtime`
+- Client-side wrapper with graceful fallback to Spark LLM
 - JSON mode for structured data generation
 - Multi-turn reasoning for complex augmentation analysis
 - Custom prompt engineering for transhumanist domain expertise
@@ -301,51 +301,42 @@ The AI discusses:
 ### **Implementation Example**
 
 ```typescript
-// AI-Powered Conflict Analysis
-const analyzeCompatibility = async (newAugmentation: Augmentation, existing: Augmentation[]) => {
-  const prompt = spark.llmPrompt`You are an expert biomedical AI analyzing augmentation compatibility.
-
-New augmentation: ${newAugmentation.name} (${newAugmentation.type})
-Description: ${newAugmentation.description}
-
-Existing augmentations:
-${existing.map(aug => `- ${aug.name}: ${aug.description}`).join('\n')}
-
-Analyze potential conflicts, synergies, and safety concerns. Return structured JSON.`
-
-  const response = await spark.llm(prompt, 'gpt-4o', true)
-  const analysis = JSON.parse(response)
-  return analysis.conflicts
+// Client-side: src/lib/nova-client.ts
+// Calls the Express backend which invokes Amazon Nova via AWS Bedrock
+export async function invokeNova(prompt: string, jsonMode = false): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/api/nova/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, jsonMode }),
+  });
+  const data = await res.json();
+  return data.response;
 }
 
-// AI-Powered Protocol Generation
-const generateProtocol = async (goals: string[], userProfile: UserProfile) => {
-  const prompt = spark.llmPrompt`You are a transhumanist augmentation specialist.
+// Server-side: server/nova-service.js
+// Uses @aws-sdk/client-bedrock-runtime to call Amazon Nova
+import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
 
-User Goals: ${goals.join(', ')}
-User Profile: Age ${userProfile.age}, Experience: ${userProfile.experience}
-Current Augmentations: ${userProfile.augmentations.length}
+const client = new BedrockRuntimeClient({ region: "us-east-1" });
 
-Generate a personalized enhancement protocol with specific compounds, dosages, 
-timing, and safety monitoring. Return as structured JSON.`
-
-  const response = await spark.llm(prompt, 'gpt-4o', true)
-  return JSON.parse(response)
+export async function invokeNova(prompt, jsonMode = false) {
+  const command = new ConverseCommand({
+    modelId: "amazon.nova-lite-v1:0",
+    messages: [{ role: "user", content: [{ text: prompt }] }],
+    system: [{ text: jsonMode ? "Respond with valid JSON only." : "You are a helpful AI assistant." }],
+    inferenceConfig: { maxTokens: 2048, temperature: 0.7 },
+  });
+  const response = await client.send(command);
+  return response.output?.message?.content?.[0]?.text || "";
 }
 
-// Conversational AI Assistant
-const chatWithAI = async (userMessage: string, context: Augmentation[]) => {
-  const prompt = spark.llmPrompt`You are an expert transhumanist advisor powered by Amazon Nova AI.
+// Usage in React components
+import { invokeNova } from '@/lib/nova-client';
 
-User's current augmentations:
-${context.map(a => `- ${a.name} (${a.effectiveness}% effective)`).join('\n')}
-
-User: ${userMessage}
-
-Provide detailed, scientifically-grounded advice. Reference the user's specific 
-augmentations and provide actionable recommendations.`
-
-  return await spark.llm(prompt, 'gpt-4o')
+const analyzeCompatibility = async (augmentations: Augmentation[]) => {
+  const prompt = `Analyze conflicts between these augmentations: ${JSON.stringify(augmentations)}`;
+  const response = await invokeNova(prompt, true);
+  return JSON.parse(response);
 }
 ```
 
@@ -353,34 +344,50 @@ augmentations and provide actionable recommendations.`
 
 ## 🚀 Getting Started
 
-### **Instant Setup** (Zero Configuration Required)
+### **Prerequisites**
+- Node.js 18+ and npm
+- AWS account with Amazon Bedrock access
+- Amazon Nova model enabled in your AWS region
 
-BioAugment AI is a Spark application that runs entirely in your browser:
+### **Setup**
 
-1. **Access the Application**
-   - Open the application URL in any modern browser
-   - No installation, no dependencies, no setup
+1. **Clone and install dependencies**
+   ```bash
+   git clone https://github.com/MiChaelinzo/bioaugment-hub.git
+   cd bioaugment-hub
+   npm install
+   ```
 
-2. **Complete Onboarding**
-   - Enter your username and email
-   - Set your bio and enhancement goals
-   - (Optional) Add your Amazon Nova AI API key for custom models
-   - Configure privacy preferences
+2. **Configure AWS credentials**
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` with your AWS credentials:
+   ```
+   AWS_REGION=us-east-1
+   AWS_ACCESS_KEY_ID=your_access_key
+   AWS_SECRET_ACCESS_KEY=your_secret_key
+   NOVA_MODEL_ID=amazon.nova-lite-v1:0
+   ```
 
-3. **Start Your Enhancement Journey**
-   - Add your first augmentation from the library or create custom ones
-   - Chat with the AI assistant for expert guidance
-   - Track progress and optimize protocols
-   - Explore VR visualization and 3D network graphs
+3. **Start the backend server**
+   ```bash
+   npm run server
+   ```
 
-### **Optional: Custom Nova AI Configuration**
+4. **Start the frontend (in a new terminal)**
+   ```bash
+   npm run dev
+   ```
 
-To use your own Amazon Nova API credentials:
+5. **Open the application** at `http://localhost:5173`
 
-1. Navigate to **Settings** → **API Keys**
-2. Enter your AWS credentials with Nova access
-3. Select your preferred Nova model (Pro, Sonic, Micro, Lite)
-4. Save and enjoy enhanced AI capabilities
+### **Available Nova Models**
+| Model | ID | Best For |
+|-------|-----|----------|
+| Nova Lite | `amazon.nova-lite-v1:0` | Fast, cost-effective responses |
+| Nova Micro | `amazon.nova-micro-v1:0` | Ultra-fast, lightweight tasks |
+| Nova Pro | `amazon.nova-pro-v1:0` | Complex reasoning, best quality |
 
 ---
 

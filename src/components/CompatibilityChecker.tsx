@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Warning, CheckCircle, XCircle, Info, Sparkle, ShieldWarning } from '@phosphor-icons/react'
 import { Augmentation, CyberShopItem, CompatibilityReport, CompatibilityIssue } from '@/lib/types'
+import { invokeNova } from '@/lib/nova-client'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface CompatibilityCheckerProps {
@@ -96,7 +97,7 @@ Return a JSON object with this structure:
   "missingPrerequisites": ["prerequisites that are not met"]
 }`
 
-      const response = await window.spark.llm(promptText, 'gpt-4o', true)
+      const response = await invokeNova(promptText, true)
       const analysisResult = JSON.parse(response) as CompatibilityReport
 
       analysisResult.issues = analysisResult.issues.map((issue, index) => ({

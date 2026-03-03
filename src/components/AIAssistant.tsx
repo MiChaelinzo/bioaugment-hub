@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sparkle, PaperPlaneRight, Brain, Flask, Clock, Lightning } from '@phosphor-icons/react'
 import { ChatMessage, Augmentation } from '@/lib/types'
+import { invokeNova } from '@/lib/nova-client'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface AIAssistantProps {
@@ -99,7 +100,7 @@ For nootropic stack questions (especially important):
 
 Be informative, cite potential benefits and risks, and maintain an optimistic yet realistic tone about the future of human enhancement. Keep your response concise but comprehensive (2-4 paragraphs).`
 
-      const response = await window.spark.llm(promptText, 'gpt-4o')
+      const response = await invokeNova(promptText)
 
       const assistantMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
