@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { Heart, Heartbeat, Lightning, TrendUp, TrendDown, Play, Pause, WifiHigh, WifiX } from '@phosphor-icons/react'
+import { Heart, Heartbeat, Lightning, TrendUp, TrendDown, Play, Pause, WifiHigh, WifiX, Warning } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -41,6 +41,9 @@ export function HeartRateMonitor() {
   const [isMonitoring, setIsMonitoring] = useState(false)
   const [currentBPM, setCurrentBPM] = useState(72)
   const [isConnected, setIsConnected] = useState(true)
+  const [waveformData, setWaveformData] = useState<number[]>(Array(50).fill(72))
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const animationFrameRef = useRef<number | undefined>(undefined)
 
   const getHRZone = (bpm: number): keyof typeof HR_ZONES => {
     if (bpm < 60) return 'resting'
@@ -57,6 +60,58 @@ export function HeartRateMonitor() {
     return 'poor'
   }
 
+  const drawWaveform = () => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const width = canvas.width
+    const height = canvas.height
+    ctx.clearRect(0, 0, width, height)
+
+    ctx.strokeStyle = 'oklch(0.75 0.15 195)'
+    ctx.lineWidth = 2
+    ctx.shadowBlur = 10
+    ctx.shadowColor = 'oklch(0.75 0.15 195 / 0.5)'
+
+    ctx.beginPath()
+    waveformData.forEach((bpm, index) => {
+      const x = (index / waveformData.length) * width
+      const y = height - ((bpm - 40) / 140) * height
+      
+      if (index === 0) {
+        ctx.moveTo(x, y)
+      } else {
+        ctx.lineTo(x, y)
+      }
+    })
+    ctx.stroke()
+
+    ctx.fillStyle = 'oklch(0.75 0.15 195 / 0.1)'
+    ctx.lineTo(width, height)
+    ctx.lineTo(0, height)
+    ctx.closePath()
+    ctx.fill()
+
+    if (isMonitoring) {
+      animationFrameRef.current = requestAnimationFrame(drawWaveform)
+    }
+  }
+
+  useEffect(() => {
+    if (isMonitoring) {
+      drawWaveform()
+    }
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+      }
+    }
+  }, [waveformData, isMonitoring])
+
   useEffect(() => {
     let interval: NodeJS.Timeout
 
@@ -65,6 +120,8 @@ export function HeartRateMonitor() {
         const variation = (Math.random() - 0.5) * 10
         const newBPM = Math.max(50, Math.min(180, currentBPM + variation))
         setCurrentBPM(Math.round(newBPM))
+
+        setWaveformData(prev => [...prev.slice(1), Math.round(newBPM)])
 
         const zone = getHRZone(newBPM)
         const reading: HeartRateReading = {
@@ -79,7 +136,13 @@ export function HeartRateMonitor() {
           const updated = [...(current || []), reading]
           return updated.slice(-100)
         })
-      }, 2000)
+
+        if (Math.round(newBPM) > 170) {
+          toast.warning('High heart rate detected!', {
+            description: 'Your heart rate is in the maximum zone. Consider slowing down.',
+          })
+        }
+      }, 1000)
     }
 
     return () => {
@@ -221,7 +284,58 @@ export function HeartRateMonitor() {
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
-              <div className="relative">
+              <div className="relative flex flex-col items-center">
+                <div className="relative mb-8">
+                  {isMonitoring && (
+                    <>
+                      <motion.div
+                        className="absolute inset-0 rounded-full bg-red-400/20"
+                        animate={{
+                          scale: [1, 1.5, 1],
+                          opacity: [0.3, 0, 0.3],
+                        }}
+                        transition={{
+                          duration: 60 / currentBPM,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      />
+                      <motion.div
+                        className="absolute inset-0 rounded-full bg-red-400/30"
+                        animate={{
+                          scale: [1, 1.3, 1],
+                          opacity: [0.5, 0, 0.5],
+                        }}
+                        transition={{
+                          duration: 60 / currentBPM,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.1
+                        }}
+                      />
+                    </>
+                  )}
+                  <motion.div
+                    animate={isMonitoring ? {
+                      scale: [1, 1.05, 1],
+                    } : {}}
+                    transition={{
+                      duration: 60 / currentBPM,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                  >
+                    <Heart 
+                      size={80} 
+                      weight="fill" 
+                      className={cn(
+                        "text-red-400 drop-shadow-lg",
+                        isMonitoring && "animate-pulse"
+                      )} 
+                    />
+                  </motion.div>
+                </div>
+
                 <div className="flex items-baseline justify-center">
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -237,16 +351,26 @@ export function HeartRateMonitor() {
                   </AnimatePresence>
                   <span className="text-2xl text-muted-foreground ml-2">bpm</span>
                 </div>
-                
-                {isMonitoring && (
+
+                {currentBPM > 170 && (
                   <motion.div
-                    className="absolute -top-4 left-1/2 transform -translate-x-1/2"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 60 / currentBPM, repeat: Infinity }}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-2 flex items-center gap-2 text-destructive"
                   >
-                    <Heart size={48} weight="fill" className="text-red-400 opacity-30" />
+                    <Warning size={18} weight="fill" />
+                    <span className="text-sm font-semibold">High Heart Rate</span>
                   </motion.div>
                 )}
+              </div>
+
+              <div className="space-y-3">
+                <canvas
+                  ref={canvasRef}
+                  width={600}
+                  height={120}
+                  className="w-full h-30 bg-secondary/20 rounded-lg border border-border"
+                />
               </div>
 
               <div className="space-y-2">
@@ -267,9 +391,9 @@ export function HeartRateMonitor() {
                     ))}
                   </div>
                   <motion.div
-                    className="absolute top-0 w-1 h-full bg-foreground"
+                    className="absolute top-0 w-1 h-full bg-foreground shadow-lg"
                     animate={{ left: `${(currentBPM / 220) * 100}%` }}
-                    transition={{ type: "spring", stiffness: 50 }}
+                    transition={{ type: "spring", stiffness: 100, damping: 20 }}
                   />
                 </div>
 
@@ -286,8 +410,13 @@ export function HeartRateMonitor() {
               {isMonitoring && (
                 <div className="pt-4 border-t border-border">
                   <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <Heartbeat size={16} className="animate-pulse text-accent" weight="bold" />
-                    Monitoring in progress...
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 1, repeat: Infinity }}
+                    >
+                      <Heartbeat size={16} className="text-accent" weight="bold" />
+                    </motion.div>
+                    Monitoring in progress... ({readings?.length || 0} readings)
                   </div>
                 </div>
               )}
