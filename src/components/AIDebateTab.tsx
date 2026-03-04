@@ -19,6 +19,7 @@ import {
   ThumbsUp
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { invokeNova } from '@/lib/nova-client'
 
 interface AIBot {
   id: string
@@ -130,7 +131,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
 
     try {
-      const response = await window.spark.llm(promptText, 'gpt-4o-mini', false)
+      const response = await invokeNova(promptText, false)
       return response || `As ${bot.role}, I believe this topic requires careful consideration.`
     } catch (error) {
       console.error('Error generating bot response:', error)
