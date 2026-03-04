@@ -1,49 +1,53 @@
 import { useState, useEffect, useRef } from 'react'
-import { Textarea } from '@/components/ui/texta
-import { Select, SelectContent, SelectItem, SelectT
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useKV } from '@github/spark/hooks'
-  ChatsC
+import {
+  ChatsCircle,
   Play,
-  Shield
+  Pause,
   Trophy,
-} from '@phosp
+  Gear,
   Brain,
-
+  Flask,
   ShieldChevron,
-  llm: (
-  Gear
+  Robot
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { toast } from 'sonner'
 
+interface AIBot {
+  id: string
+  name: string
   role: string
+  expertise: string
   personality: string
- 
+  color: string
+  icon: React.ReactNode
+  voiceSettings: {
+    pitch: number
+    rate: number
+    voiceIndex: number
+  }
+}
 
-const AI_BOTS: AIBot[] = 
-    id: 'sci
-    role: 'Neur
-    personality: 
-    icon: <Brain 
-  },
-    id: 'biohacker',
-    role: 'Bioh
- 
+interface DebateMessage {
+  id: string
+  botId: string
+  botName: string
+  content: string
+  color: string
+  icon: React.ReactNode
+  votes: number
+}
 
-  },
-    id: 'eth
-    role: 'Bio
-    personalit
-    icon: <ShieldCh
-  },
-    id: 'transh
-    role: 'Transhumanis
-    personality: 'Visionary, advocates for aggressive enhancement',
- 
+interface AIDebateTabProps {
+  augmentations: Augmentation[]
+}
 
 const AI_BOTS: AIBot[] = [
   {
@@ -86,7 +90,7 @@ const AI_BOTS: AIBot[] = [
     icon: <Robot size={20} weight="duotone" />,
     voiceSettings: { pitch: 1.1, rate: 1.05, voiceIndex: 4 }
   }
-]     : 'No previous messages'
+]
 
 export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [messages, setMessages] = useState<DebateMessage[]>([])
@@ -101,7 +105,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [activeTab, setActiveTab] = useState('debate')
   const [thinkingBot, setThinkingBot] = useState<string | null>(null)
   const [typingBot, setTypingBot] = useState<string | null>(null)
-${bot.role}, I believe this topic requires careful consideration.`
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -115,22 +119,68 @@ ${bot.role}, I believe this topic requires careful consideration.`
       'Pharmaceutical vs cybernetic enhancement approaches',
       'Long-term implications of genetic modifications'
     ]
-        
-      topics.unshift(`Analysis of current augmentation stack`)
-     
-    return topics: DebateMessage[] = [{
-   id: 'intro',
+    
+    if (augmentations && augmentations.length > 0) {
+      topics.unshift('Analysis of current augmentation stack')
+    }
+    
+    return topics
+  }
 
   const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
-    const context = previousMessages.length > 0 cuss over ${maxRounds} rounds.`,
+    const context = previousMessages.length > 0
       ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
       : 'No previous messages'
 
-    const prompt = spark.llmPrompt`You are ${bot.name}, a ${bot.role}. ${bot.personality}.
+    const promptText = `You are ${bot.name}, a ${bot.role}. ${bot.personality}.
 
-Debate Topic: ${topic}es)
+Debate Topic: ${topic}
 
 Context - Round ${round + 1} of ${maxRounds}:
+${context}
+
+Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
+
+    try {
+      const response = await window.spark.llm(promptText, 'gpt-4o-mini')
+      return response
+    } catch (error) {
+      console.error('Error generating bot response:', error)
+      return `As ${bot.role}, I believe this topic requires careful consideration.`
+    }
+  }
+
+  const startDebate = async () => {
+    const topic = debateTopic === 'custom' ? customTopic : debateTopic
+    
+    if (!topic.trim()) {
+      toast.error('Please select or enter a topic')
+      return
+    }
+
+    if (selectedBots.length === 0) {
+      toast.error('Please select at least one AI participant')
+      return
+    }
+
+    setIsDebating(true)
+    setMessages([])
+    setDebateRound(0)
+
+    const introMessage: DebateMessage = {
+      id: 'intro',
+      botId: 'system',
+      botName: 'Moderator',
+      content: `Welcome to the AI Debate: "${topic}". Our ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
+      color: 'oklch(0.75 0.15 195)',
+      icon: <ChatsCircle size={20} weight="duotone" />,
+      votes: 0
+    }
+
+    const newMessages: DebateMessage[] = [introMessage]
+    setMessages(newMessages)
+
+    for (let round = 0; round < maxRounds; round++) {
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
@@ -165,7 +215,7 @@ Context - Round ${round + 1} of ${maxRounds}:
       id: 'conclusion',
       botId: 'system',
       botName: 'Moderator',
-      content: `Debate concluded. Vote for the best arguments!`,
+      content: 'Debate concluded. Vote for the best arguments!',
       color: 'oklch(0.75 0.15 195)',
       icon: <ChatsCircle size={20} weight="duotone" />,
       votes: 0
@@ -414,237 +464,3 @@ Context - Round ${round + 1} of ${maxRounds}:
     </div>
   )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
