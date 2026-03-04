@@ -18,9 +18,9 @@
 
 ## 📺 Demo & Screenshots
 
-<p align="center">
-  <img src="docs/dashboard-preview.png" alt="BioAugment AI Dashboard" width="800"/>
-</p>
+*A transhumanist enhancement platform powered by Amazon Nova.*
+
+**[🎬 WATCH THE DEMO VIDEO HERE](https://www.youtube.com/watch?v=Srn8TZY-elo)** | **[🚀 LIVE TEST APP]([http://localhost:5173](https://bioaugment-hub--michaelinzo.github.app/)**
 
 *Experience a cyberpunk-inspired interface designed for the future of human enhancement*
 
