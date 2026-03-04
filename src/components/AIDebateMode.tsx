@@ -1,0 +1,510 @@
+import { useState, useEffect, useRef } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { 
+  UsersThree, 
+  PaperPlaneTilt, 
+  Brain, 
+  Flask, 
+  ShieldChevron,
+  Sparkle,
+  Robot,
+  ChatsCircle,
+  Pause,
+  Play,
+  ArrowsClockwise
+} from '@phosphor-icons/react'
+import { Augmentation } from '@/lib/types'
+import { motion, AnimatePresence } from 'framer-motion'
+import { toast } from 'sonner'
+import { invokeNova } from '@/lib/nova-client'
+
+interface AIDebateModeProps {
+  isOpen: boolean
+  onClose: () => void
+  augmentations: Augmentation[]
+}
+
+interface DebateMessage {
+  id: string
+  botId: string
+  botName: string
+  botRole: string
+  content: string
+  timestamp: string
+  color: string
+  icon: React.ReactNode
+}
+
+interface AIBot {
+  id: string
+  name: string
+  role: string
+  expertise: string
+  personality: string
+  color: string
+  icon: React.ReactNode
+}
+
+const AI_BOTS: AIBot[] = [
+  {
+    id: 'neuroscientist',
+    name: 'Dr. Neural',
+    role: 'Neuroscientist',
+    expertise: 'Neural interfaces, cognitive enhancement, brain-computer interfaces',
+    personality: 'Scientific, data-driven, cautious about safety',
+    color: 'oklch(0.75 0.15 195)',
+    icon: <Brain size={20} weight="duotone" />
+  },
+  {
+    id: 'biohacker',
+    name: 'Cipher',
+    role: 'Biohacker',
+    expertise: 'Nootropics, pharmaceutical stacks, self-experimentation',
+    personality: 'Experimental, risk-tolerant, optimization-focused',
+    color: 'oklch(0.80 0.20 150)',
+    icon: <Flask size={20} weight="duotone" />
+  },
+  {
+    id: 'ethicist',
+    name: 'Axiom',
+    role: 'Bioethicist',
+    expertise: 'Ethics, long-term implications, human enhancement philosophy',
+    personality: 'Thoughtful, questions assumptions, considers societal impact',
+    color: 'oklch(0.65 0.18 285)',
+    icon: <ShieldChevron size={20} weight="duotone" />
+  },
+  {
+    id: 'clinician',
+    name: 'Dr. Vitalis',
+    role: 'Clinical Specialist',
+    expertise: 'Medical safety, drug interactions, clinical trials',
+    personality: 'Pragmatic, evidence-based, patient safety first',
+    color: 'oklch(0.70 0.16 340)',
+    icon: <Sparkle size={20} weight="duotone" />
+  }
+]
+
+export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModeProps) {
+  const [messages, setMessages] = useState<DebateMessage[]>([])
+  const [isDebating, setIsDebating] = useState(false)
+  const [debateTopic, setDebateTopic] = useState<string>('')
+  const [customTopic, setCustomTopic] = useState('')
+  const [selectedBots, setSelectedBots] = useState<string[]>(AI_BOTS.map(bot => bot.id))
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [debateRound, setDebateRound] = useState(0)
+  const maxRounds = 3
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [messages])
+
+  const getDebateTopics = () => {
+    const topics = [
+      'Optimal nootropic stack for cognitive enhancement',
+      'Safety vs effectiveness in neural augmentations',
+      'Pharmaceutical vs cybernetic enhancement approaches',
+      'Long-term implications of genetic modifications',
+      'Combat augmentations: necessity vs ethical concerns',
+      'Balancing multiple augmentations for synergy'
+    ]
+
+    if (augmentations.length > 0) {
+      topics.unshift(`Analysis of current augmentation stack`)
+    }
+
+    return topics
+  }
+
+  const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
+    const context = previousMessages.length > 0 
+      ? previousMessages.slice(-4).map(m => `${m.botName} (${m.botRole}): ${m.content}`).join('\n\n')
+      : 'No previous messages'
+
+    const augmentationContext = augmentations.length > 0
+      ? `Current augmentations: ${augmentations.map(a => `${a.name} (${a.type})`).join(', ')}`
+      : 'No current augmentations'
+
+    const roundContext = round === 0 
+      ? 'Opening statement - present your initial perspective'
+      : round === maxRounds - 1
+      ? 'Final statement - summarize your position and recommendations'
+      : 'Respond to previous points and add new insights'
+
+    const prompt = `You are ${bot.name}, a ${bot.role} with expertise in ${bot.expertise}.
+Your personality: ${bot.personality}
+
+Debate Topic: ${topic}
+
+${augmentationContext}
+
+Context - Round ${round + 1} of ${maxRounds} (${roundContext}):
+${context}
+
+Provide a focused, insightful response (2-3 sentences) from your expert perspective. ${round > 0 ? 'Reference specific points made by other experts and provide your counterpoints or supporting arguments.' : 'Present your initial position on this topic.'} Be specific and actionable.`
+
+    try {
+      const response = await invokeNova(prompt)
+      return response
+    } catch (error) {
+      console.error('Error generating bot response:', error)
+      return `As a ${bot.role}, I believe this topic requires careful consideration of multiple factors.`
+    }
+  }
+
+  const startDebate = async () => {
+    if (!debateTopic) {
+      toast.error('Please select a debate topic')
+      return
+    }
+
+    if (selectedBots.length < 2) {
+      toast.error('Please select at least 2 AI bots for the debate')
+      return
+    }
+
+    setIsDebating(true)
+    setMessages([])
+    setDebateRound(0)
+
+    const topic = debateTopic === 'custom' ? customTopic : debateTopic
+
+    setMessages([{
+      id: 'intro',
+      botId: 'system',
+      botName: 'Debate Moderator',
+      botRole: 'System',
+      content: `Welcome to the AI Debate Forum. Topic: "${topic}". ${selectedBots.length} experts will discuss this topic over ${maxRounds} rounds.`,
+      timestamp: new Date().toISOString(),
+      color: 'oklch(0.75 0.15 195)',
+      icon: <ChatsCircle size={20} weight="duotone" />
+    }])
+
+    for (let round = 0; round < maxRounds; round++) {
+      setDebateRound(round)
+      
+      const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
+      
+      for (const bot of activeBots) {
+        const currentMessages = [...messages]
+        const response = await generateBotResponse(bot, topic, currentMessages, round)
+        
+        const newMessage: DebateMessage = {
+          id: `${bot.id}-${Date.now()}-${Math.random()}`,
+          botId: bot.id,
+          botName: bot.name,
+          botRole: bot.role,
+          content: response,
+          timestamp: new Date().toISOString(),
+          color: bot.color,
+          icon: bot.icon
+        }
+
+        setMessages(prev => [...prev, newMessage])
+        
+        await new Promise(resolve => setTimeout(resolve, 1500))
+      }
+
+      if (round < maxRounds - 1) {
+        setMessages(prev => [...prev, {
+          id: `round-${round}`,
+          botId: 'system',
+          botName: 'Debate Moderator',
+          botRole: 'System',
+          content: `Round ${round + 1} complete. Moving to round ${round + 2}...`,
+          timestamp: new Date().toISOString(),
+          color: 'oklch(0.55 0.05 265)',
+          icon: <ArrowsClockwise size={20} weight="duotone" />
+        }])
+        await new Promise(resolve => setTimeout(resolve, 1000))
+      }
+    }
+
+    setMessages(prev => [...prev, {
+      id: 'conclusion',
+      botId: 'system',
+      botName: 'Debate Moderator',
+      botRole: 'System',
+      content: `Debate concluded. All experts have presented their perspectives. Review the discussion above for comprehensive insights.`,
+      timestamp: new Date().toISOString(),
+      color: 'oklch(0.75 0.15 195)',
+      icon: <ChatsCircle size={20} weight="duotone" />
+    }])
+
+    setIsDebating(false)
+    toast.success('Debate completed!')
+  }
+
+  const stopDebate = () => {
+    setIsDebating(false)
+    toast.info('Debate stopped')
+  }
+
+  const resetDebate = () => {
+    setMessages([])
+    setDebateRound(0)
+    setDebateTopic('')
+    setCustomTopic('')
+  }
+
+  const toggleBot = (botId: string) => {
+    setSelectedBots(prev => 
+      prev.includes(botId) 
+        ? prev.filter(id => id !== botId)
+        : [...prev, botId]
+    )
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-6xl h-[85vh] bg-card border-primary/30 flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
+          <DialogTitle className="text-3xl flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <UsersThree size={32} weight="duotone" />
+            </div>
+            <div>
+              <div className="text-gradient">AI Debate Forum</div>
+              <DialogDescription className="text-sm mt-1">
+                Multiple AI experts discuss augmentation strategies
+              </DialogDescription>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden">
+          <div className="w-72 space-y-4 flex flex-col">
+            <Card className="p-4 bg-secondary/30 border-border">
+              <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Robot size={18} weight="duotone" />
+                Select AI Experts
+              </h3>
+              <div className="space-y-2">
+                {AI_BOTS.map(bot => (
+                  <div
+                    key={bot.id}
+                    onClick={() => !isDebating && toggleBot(bot.id)}
+                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                      selectedBots.includes(bot.id)
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border bg-card hover:border-primary/50'
+                    } ${isDebating ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <div style={{ color: bot.color }}>
+                        {bot.icon}
+                      </div>
+                      <div className="font-semibold text-sm text-foreground">{bot.name}</div>
+                    </div>
+                    <div className="text-xs text-muted-foreground">{bot.role}</div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="p-4 bg-secondary/30 border-border flex-1">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
+              <Select 
+                value={debateTopic} 
+                onValueChange={setDebateTopic}
+                disabled={isDebating}
+              >
+                <SelectTrigger className="bg-background border-input">
+                  <SelectValue placeholder="Choose topic..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {getDebateTopics().map((topic, idx) => (
+                    <SelectItem key={idx} value={topic}>
+                      {topic}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="custom">Custom Topic...</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {debateTopic === 'custom' && (
+                <Textarea
+                  value={customTopic}
+                  onChange={(e) => setCustomTopic(e.target.value)}
+                  placeholder="Enter your custom debate topic..."
+                  className="mt-3 bg-background border-input min-h-[80px]"
+                  disabled={isDebating}
+                />
+              )}
+
+              <div className="mt-4 space-y-2">
+                {!isDebating && messages.length === 0 && (
+                  <Button
+                    onClick={startDebate}
+                    className="w-full bg-primary hover:bg-primary/90 glow-effect"
+                    disabled={!debateTopic || (debateTopic === 'custom' && !customTopic)}
+                  >
+                    <Play size={18} weight="fill" className="mr-2" />
+                    Start Debate
+                  </Button>
+                )}
+
+                {isDebating && (
+                  <Button
+                    onClick={stopDebate}
+                    variant="destructive"
+                    className="w-full"
+                  >
+                    <Pause size={18} weight="fill" className="mr-2" />
+                    Stop Debate
+                  </Button>
+                )}
+
+                {!isDebating && messages.length > 0 && (
+                  <>
+                    <Button
+                      onClick={startDebate}
+                      className="w-full bg-primary hover:bg-primary/90 glow-effect"
+                      disabled={!debateTopic || (debateTopic === 'custom' && !customTopic)}
+                    >
+                      <Play size={18} weight="fill" className="mr-2" />
+                      Start New Debate
+                    </Button>
+                    <Button
+                      onClick={resetDebate}
+                      variant="outline"
+                      className="w-full border-border"
+                    >
+                      <ArrowsClockwise size={18} weight="bold" className="mr-2" />
+                      Reset
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              {isDebating && (
+                <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/30">
+                  <div className="text-xs text-muted-foreground mb-1">Debate Progress</div>
+                  <div className="text-sm font-semibold text-primary">
+                    Round {debateRound + 1} of {maxRounds}
+                  </div>
+                  <div className="flex gap-1 mt-2">
+                    {Array.from({ length: maxRounds }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`h-1 flex-1 rounded-full ${
+                          idx <= debateRound ? 'bg-primary' : 'bg-border'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden">
+            <div className="p-4 border-b border-border">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <ChatsCircle size={18} weight="duotone" />
+                Debate Discussion
+                {messages.length > 0 && (
+                  <Badge variant="outline" className="ml-auto">
+                    {messages.length} messages
+                  </Badge>
+                )}
+              </h3>
+            </div>
+
+            <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+              {messages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-center py-16">
+                  <UsersThree size={64} className="text-primary/50 mb-4" weight="duotone" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">No Active Debate</h3>
+                  <p className="text-sm text-muted-foreground max-w-md">
+                    Select AI experts, choose a debate topic, and start the discussion to see multiple perspectives on augmentation strategies.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <AnimatePresence mode="popLayout">
+                    {messages.map((message) => (
+                      <motion.div
+                        key={message.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <Card 
+                          className={`p-4 border ${
+                            message.botId === 'system' 
+                              ? 'bg-muted/30 border-border' 
+                              : 'bg-card border-border hover:border-primary/30'
+                          } transition-colors`}
+                          style={message.botId !== 'system' ? {
+                            borderLeftWidth: '3px',
+                            borderLeftColor: message.color
+                          } : {}}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div 
+                              className={`p-2 rounded-lg ${
+                                message.botId === 'system' 
+                                  ? 'bg-muted text-muted-foreground' 
+                                  : 'bg-primary/10'
+                              }`}
+                              style={message.botId !== 'system' ? { color: message.color } : {}}
+                            >
+                              {message.icon}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="font-semibold text-foreground">
+                                  {message.botName}
+                                </span>
+                                <Badge 
+                                  variant="outline" 
+                                  className="text-xs"
+                                  style={message.botId !== 'system' ? { 
+                                    borderColor: message.color,
+                                    color: message.color 
+                                  } : {}}
+                                >
+                                  {message.botRole}
+                                </Badge>
+                                <span className="text-xs text-muted-foreground ml-auto">
+                                  {new Date(message.timestamp).toLocaleTimeString()}
+                                </span>
+                              </div>
+                              <p className="text-sm text-foreground/90 leading-relaxed">
+                                {message.content}
+                              </p>
+                            </div>
+                          </div>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  
+                  {isDebating && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="flex items-center justify-center gap-2 text-primary py-4"
+                    >
+                      <Robot size={20} className="animate-pulse" weight="duotone" />
+                      <span className="text-sm font-medium">AI experts are discussing...</span>
+                    </motion.div>
+                  )}
+                </div>
+              )}
+            </ScrollArea>
+          </Card>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

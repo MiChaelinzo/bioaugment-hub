@@ -32,7 +32,8 @@ import { QuickActionsMenu } from '@/components/QuickActionsMenu'
 import { ShareCard } from '@/components/ShareCard'
 import { CommunityFeed } from '@/components/CommunityFeed'
 import { BiometricsDashboard } from '@/components/BiometricsDashboard'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users, Heartbeat } from '@phosphor-icons/react'
+import { AIDebateMode } from '@/components/AIDebateMode'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users, Heartbeat, UsersThree } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -186,6 +187,7 @@ function MainApp({
   const [showVRVisualization, setShowVRVisualization] = useState(false)
   const [showShareCard, setShowShareCard] = useState(false)
   const [augmentationToShare, setAugmentationToShare] = useState<Augmentation | null>(null)
+  const [showAIDebate, setShowAIDebate] = useState(false)
   
   const [wallet] = useKV<WalletData>('cyber-wallet', {
     balance: 150000,
@@ -932,6 +934,14 @@ function MainApp({
               </div>
               <div className="flex gap-3 items-center">
                 <Button
+                  onClick={() => setShowAIDebate(true)}
+                  variant="outline"
+                  className="border-primary/50 hover:bg-primary/10 hover:border-primary glow-effect"
+                >
+                  <UsersThree size={20} weight="duotone" className="mr-2 text-primary" />
+                  AI Debate
+                </Button>
+                <Button
                   onClick={() => setShowVRVisualization(true)}
                   variant="outline"
                   className="border-accent/50 hover:bg-accent/10 hover:border-accent glow-accent"
@@ -1532,6 +1542,12 @@ function MainApp({
         />
       )}
 
+      <AIDebateMode
+        isOpen={showAIDebate}
+        onClose={() => setShowAIDebate(false)}
+        augmentations={augmentations || []}
+      />
+
       <QuickActionsMenu
         onAddAugmentation={() => setShowAddDialog(true)}
         onViewAnalytics={() => setActiveTab('analytics')}
@@ -1540,6 +1556,7 @@ function MainApp({
         onViewSchedule={() => setActiveTab('schedule')}
         onExport={() => setActiveTab('export')}
         onAIChat={() => {}}
+        onAIDebate={() => setShowAIDebate(true)}
       />
 
       <Toaster position="bottom-right" theme="dark" />
