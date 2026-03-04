@@ -115,30 +115,29 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     return topics
   }
 
-  const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
     const context = previousMessages.length > 0
-      ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
       : 'No previous messages.'
+    const promptText = `You are
 
-    const promptText = `You are ${bot.name}, a ${bot.role}. Your personality is ${bot.personality}.
     
-    Topic: ${topic}
-    Current Round: ${round + 1}
     
-    Previous Context:
-    ${context}
+    Provide a thoug
+    try {
+    
+      console.error('
+    }
 
     Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
 
     try {
-      const response = await invokeNova(promptText, false)
+      const response = await window.spark.llm(prompt, 'gpt-4o-mini', false)
       return response || `As ${bot.role}, I believe this topic requires careful consideration.`
     } catch (error) {
       console.error('Error generating bot response:', error)
       return `As ${bot.role}, I am analyzing the data.`
     }
-  }
-
+  } if (selectedBots.length < 2) {
+      toast.error('Please select at least two AI participants')
   const startDebate = async () => {
     const topic = debateTopic === 'custom' ? customTopic : debateTopic
     
@@ -150,23 +149,13 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     if (selectedBots.length < 2) {
       toast.error('Please select at least two AI participants')
       return
-    }
+      content: `Welcome to the AI Debate: "${topic}". Our ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
 
     setIsDebating(true)
     setMessages([])
     setDebateRound(0)
 
     const introMessage: DebateMessage = {
-      id: 'intro',
-      botId: 'system',
-      botName: 'Moderator',
-      content: `Welcome to the AI Debate: "${topic}". Our ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
-      color: 'oklch(0.75 0.15 195)',
-      icon: <ChatsCircle size={20} weight="duotone" />,
-      votes: 0
-    }
-
-    let currentMessages: DebateMessage[] =[introMessage]
     setMessages(currentMessages)
 
     for (let round = 0; round < maxRounds; round++) {
@@ -174,8 +163,8 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
-      for (const bot of activeBots) {
-        setThinkingBot(bot.id)
+    } for (const bot of activeBots) {
+
         await new Promise(resolve => setTimeout(resolve, 800)) 
         setThinkingBot(null)
 
@@ -222,7 +211,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     setMessages(msgs => msgs.map(msg => 
       msg.id === messageId ? { ...msg, votes: msg.votes + 1 } : msg
     ))
-
+  }
     setVotedMessages(current =>[...(current || []), messageId])
     toast.success('Vote recorded!')
   }
