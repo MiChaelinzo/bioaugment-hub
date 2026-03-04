@@ -27,7 +27,9 @@ import { OnboardingFlow } from '@/components/OnboardingFlow'
 import { SettingsPanel } from '@/components/SettingsPanel'
 import { ConflictsDashboard } from '@/components/ConflictsDashboard'
 import { VRVisualization } from '@/components/VRVisualization'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus } from '@phosphor-icons/react'
+import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
+import { QuickActionsMenu } from '@/components/QuickActionsMenu'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -955,6 +957,10 @@ function MainApp({
                 <CalendarBlank size={18} className="mr-2" />
                 Schedule
               </TabsTrigger>
+              <TabsTrigger value="analytics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <ChartBar size={18} className="mr-2" />
+                Analytics
+              </TabsTrigger>
               <TabsTrigger value="interactions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <MagnifyingGlass size={18} className="mr-2" />
                 Analysis
@@ -1026,6 +1032,10 @@ function MainApp({
 
             <TabsContent value="goals" className="space-y-6">
               <GoalsPanel />
+            </TabsContent>
+
+            <TabsContent value="analytics" className="space-y-6">
+              <AnalyticsDashboard augmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="schedule" className="space-y-6">
@@ -1432,6 +1442,15 @@ function MainApp({
         augmentations={augmentations || []}
         isOpen={showVRVisualization}
         onClose={() => setShowVRVisualization(false)}
+      />
+
+      <QuickActionsMenu
+        onAddAugmentation={() => setShowAddDialog(true)}
+        onViewAnalytics={() => setActiveTab('analytics')}
+        onViewGoals={() => setActiveTab('goals')}
+        onViewSchedule={() => setActiveTab('schedule')}
+        onExport={() => setActiveTab('export')}
+        onAIChat={() => {}}
       />
 
       <Toaster position="bottom-right" theme="dark" />
