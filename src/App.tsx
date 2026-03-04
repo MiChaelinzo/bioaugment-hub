@@ -31,7 +31,8 @@ import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
 import { QuickActionsMenu } from '@/components/QuickActionsMenu'
 import { ShareCard } from '@/components/ShareCard'
 import { CommunityFeed } from '@/components/CommunityFeed'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users } from '@phosphor-icons/react'
+import { BiometricsDashboard } from '@/components/BiometricsDashboard'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users, Heartbeat } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -973,6 +974,10 @@ function MainApp({
                 <ChartBar size={18} className="mr-2" />
                 Analytics
               </TabsTrigger>
+              <TabsTrigger value="biometrics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Heartbeat size={18} className="mr-2" />
+                Biometrics
+              </TabsTrigger>
               <TabsTrigger value="interactions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <MagnifyingGlass size={18} className="mr-2" />
                 Analysis
@@ -1053,6 +1058,10 @@ function MainApp({
 
             <TabsContent value="analytics" className="space-y-6">
               <AnalyticsDashboard augmentations={augmentations || []} />
+            </TabsContent>
+
+            <TabsContent value="biometrics" className="space-y-6">
+              <BiometricsDashboard augmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="schedule" className="space-y-6">
@@ -1482,6 +1491,7 @@ function MainApp({
       <QuickActionsMenu
         onAddAugmentation={() => setShowAddDialog(true)}
         onViewAnalytics={() => setActiveTab('analytics')}
+        onViewBiometrics={() => setActiveTab('biometrics')}
         onViewGoals={() => setActiveTab('goals')}
         onViewSchedule={() => setActiveTab('schedule')}
         onExport={() => setActiveTab('export')}

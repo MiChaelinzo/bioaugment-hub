@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, Lightning, ChartBar, Sparkle, Target, Calendar, Download } from '@phosphor-icons/react'
+import { Plus, Lightning, ChartBar, Sparkle, Target, Calendar, Download, Heartbeat } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
@@ -11,6 +11,7 @@ interface QuickActionsMenuProps {
   onViewSchedule: () => void
   onExport: () => void
   onAIChat: () => void
+  onViewBiometrics?: () => void
 }
 
 export function QuickActionsMenu({
@@ -20,6 +21,7 @@ export function QuickActionsMenu({
   onViewSchedule,
   onExport,
   onAIChat,
+  onViewBiometrics,
 }: QuickActionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -40,6 +42,14 @@ export function QuickActionsMenu({
       bgColor: 'bg-primary/10',
       hoverColor: 'hover:bg-primary/20',
     },
+    ...(onViewBiometrics ? [{
+      icon: Heartbeat,
+      label: 'Biometrics',
+      onClick: onViewBiometrics,
+      color: 'text-red-400',
+      bgColor: 'bg-red-400/10',
+      hoverColor: 'hover:bg-red-400/20',
+    }] : []),
     {
       icon: Target,
       label: 'Goals',

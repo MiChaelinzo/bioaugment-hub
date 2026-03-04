@@ -299,3 +299,76 @@ export interface CommunityUser {
   verified: boolean
   joinDate: string
 }
+
+export type BiometricType = 'heart-rate' | 'sleep' | 'activity' | 'hrv' | 'temperature' | 'blood-oxygen' | 'blood-pressure' | 'glucose' | 'stress' | 'recovery'
+
+export interface BiometricReading {
+  id: string
+  type: BiometricType
+  value: number
+  unit: string
+  timestamp: string
+  source: 'manual' | 'device' | 'simulated'
+  deviceName?: string
+  notes?: string
+  quality?: 'excellent' | 'good' | 'fair' | 'poor'
+}
+
+export interface BiometricDevice {
+  id: string
+  name: string
+  type: 'smartwatch' | 'fitness-tracker' | 'smart-ring' | 'medical-monitor' | 'manual-input'
+  manufacturer: string
+  connected: boolean
+  lastSync: string
+  supportedMetrics: BiometricType[]
+  batteryLevel?: number
+}
+
+export interface BiometricGoal {
+  id: string
+  type: BiometricType
+  targetValue: number
+  currentValue: number
+  unit: string
+  timeframe: string
+  progress: number
+  status: 'on-track' | 'behind' | 'achieved' | 'failed'
+  createdAt: string
+}
+
+export interface BiometricCorrelation {
+  biometricType: BiometricType
+  augmentationId: string
+  augmentationName: string
+  correlationScore: number
+  trend: 'improving' | 'declining' | 'stable'
+  insight: string
+  dataPoints: number
+  lastUpdated: string
+}
+
+export interface BiometricSummary {
+  type: BiometricType
+  current: number
+  average: number
+  min: number
+  max: number
+  unit: string
+  trend: 'up' | 'down' | 'stable'
+  changePercentage: number
+  lastReading: string
+  readingsCount: number
+}
+
+export interface BiometricAlert {
+  id: string
+  type: BiometricType
+  severity: 'info' | 'warning' | 'critical'
+  message: string
+  value: number
+  threshold: number
+  timestamp: string
+  acknowledged: boolean
+  recommendedAction?: string
+}
