@@ -24,7 +24,11 @@
 
 [![BioAugment AI Demo Video](https://img.youtube.com/vi/Srn8TZY-elo/maxresdefault.jpg)](https://www.youtube.com/watch?v=Srn8TZY-elo "Click to Watch the BioAugment AI Demo")
 
-**[🚀🌐 LIVE TEST APP]([http://bioaugment-hub--michaelinzo.github.app](https://bioaugment-hub--michaelinzo.github.app/))**
+*(Click the image above to watch the 3-minute video presentation on YouTube!)*
+
+*A transhumanist enhancement platform powered by Amazon Nova.*
+
+**[🚀🌐 OPEN LIVE TEST APP](https://bioaugment-hub--michaelinzo.github.app/)** | **[📖 READ PROJECT STORY](#-project-story)**
 
 *Experience a cyberpunk-inspired interface designed for the future of human enhancement*
 
