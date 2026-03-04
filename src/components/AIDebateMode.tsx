@@ -131,6 +131,118 @@ const AI_BOTS: AIBot[] = [
       rate: 1.0,
       voiceIndex: 3
     }
+  },
+  {
+    id: 'transhumanist',
+    name: 'Nexus',
+    role: 'Transhumanist Philosopher',
+    expertise: 'Post-human evolution, radical enhancement, technological singularity',
+    personality: 'Visionary, utopian, advocates for aggressive enhancement',
+    color: 'oklch(0.85 0.18 280)',
+    icon: <Robot size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.1,
+      rate: 1.05,
+      voiceIndex: 4
+    }
+  },
+  {
+    id: 'conservative',
+    name: 'Dr. Haven',
+    role: 'Medical Conservationist',
+    expertise: 'Traditional medicine, unintended consequences, precautionary principle',
+    personality: 'Skeptical, risk-averse, values human nature preservation',
+    color: 'oklch(0.65 0.12 50)',
+    icon: <ShieldChevron size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.8,
+      rate: 0.9,
+      voiceIndex: 5
+    }
+  },
+  {
+    id: 'cyberneticist',
+    name: 'Chrome',
+    role: 'Cybernetic Engineer',
+    expertise: 'Hardware implants, prosthetics, human-machine integration',
+    personality: 'Technical, pragmatic, focuses on implementation details',
+    color: 'oklch(0.70 0.15 220)',
+    icon: <Gear size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.95,
+      rate: 1.0,
+      voiceIndex: 6
+    }
+  },
+  {
+    id: 'psychologist',
+    name: 'Dr. Mindwell',
+    role: 'Neuropsychologist',
+    expertise: 'Mental health impacts, addiction potential, psychological effects',
+    personality: 'Empathetic, holistic, concerned with wellbeing',
+    color: 'oklch(0.75 0.14 330)',
+    icon: <Brain size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.05,
+      rate: 0.92,
+      voiceIndex: 7
+    }
+  },
+  {
+    id: 'economist',
+    name: 'Profit',
+    role: 'Biotech Economist',
+    expertise: 'Market dynamics, accessibility, cost-benefit analysis',
+    personality: 'Analytical, market-focused, questions affordability and equity',
+    color: 'oklch(0.70 0.16 120)',
+    icon: <Sparkle size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.92,
+      rate: 1.08,
+      voiceIndex: 8
+    }
+  },
+  {
+    id: 'athlete',
+    name: 'Olympus',
+    role: 'Performance Specialist',
+    expertise: 'Athletic enhancement, physical optimization, competitive edge',
+    personality: 'Results-driven, competitive, peak performance mindset',
+    color: 'oklch(0.72 0.18 25)',
+    icon: <Sparkle size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.0,
+      rate: 1.12,
+      voiceIndex: 9
+    }
+  },
+  {
+    id: 'military',
+    name: 'Commander Stark',
+    role: 'Military Strategist',
+    expertise: 'Combat augmentations, tactical advantages, soldier enhancement',
+    personality: 'Strategic, mission-focused, values operational effectiveness',
+    color: 'oklch(0.60 0.15 30)',
+    icon: <ShieldChevron size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.75,
+      rate: 1.0,
+      voiceIndex: 10
+    }
+  },
+  {
+    id: 'futurist',
+    name: 'Chronos',
+    role: 'Technology Futurist',
+    expertise: 'Emerging technologies, future trends, exponential innovation',
+    personality: 'Forward-thinking, optimistic, embraces rapid change',
+    color: 'oklch(0.78 0.20 190)',
+    icon: <Robot size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.08,
+      rate: 1.15,
+      voiceIndex: 11
+    }
   }
 ]
 
@@ -937,8 +1049,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 </h3>
               </div>
 
-              <ScrollArea className="flex-1 min-h-0">
-                <div className="p-4">
+              <div className="flex-1 overflow-y-auto min-h-0 p-4" ref={scrollRef}>
                 {messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center py-16">
                     <UsersThree size={64} className="text-primary/50 mb-4" weight="duotone" />
@@ -1144,8 +1255,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                     )}
                   </div>
                 )}
-                </div>
-              </ScrollArea>
+              </div>
 
               <div className="p-4 border-t border-border bg-card/50 shrink-0">
                 <div className="space-y-3">
