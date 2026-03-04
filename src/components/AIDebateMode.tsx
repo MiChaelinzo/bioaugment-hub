@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { 
   UsersThree, 
   PaperPlaneTilt, 
@@ -23,7 +24,9 @@ import {
   ThumbsUp,
   Trophy,
   Crown,
-  Gear
+  Gear,
+  Lightbulb,
+  ChatCenteredDots
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -108,6 +111,9 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   const maxRounds = 3
   const [votedMessages, setVotedMessages] = useKV<string[]>('debate-voted-messages', [])
   const [activeTab, setActiveTab] = useState('debate')
+  const [thinkingBot, setThinkingBot] = useState<string | null>(null)
+  const [typingBot, setTypingBot] = useState<string | null>(null)
+  const [activeSpeaker, setActiveSpeaker] = useState<string | null>(null)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -203,8 +209,20 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
       for (const bot of activeBots) {
+        setThinkingBot(bot.id)
+        setActiveSpeaker(bot.id)
+        await new Promise(resolve => setTimeout(resolve, 800))
+        
         const currentMessages = [...messages]
+        
+        setThinkingBot(null)
+        setTypingBot(bot.id)
+        
         const response = await generateBotResponse(bot, topic, currentMessages, round)
+        
+        await new Promise(resolve => setTimeout(resolve, 1200))
+        
+        setTypingBot(null)
         
         const newMessage: DebateMessage = {
           id: `${bot.id}-${Date.now()}-${Math.random()}`,
@@ -220,7 +238,10 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
         setMessages(prev => [...prev, newMessage])
         
-        await new Promise(resolve => setTimeout(resolve, 1500))
+        await new Promise(resolve => setTimeout(resolve, 600))
+        setActiveSpeaker(null)
+        
+        await new Promise(resolve => setTimeout(resolve, 400))
       }
 
       if (round < maxRounds - 1) {
@@ -257,6 +278,9 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
   const stopDebate = () => {
     setIsDebating(false)
+    setThinkingBot(null)
+    setTypingBot(null)
+    setActiveSpeaker(null)
     toast.info('Debate stopped')
   }
 
@@ -266,6 +290,9 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
     setDebateTopic('')
     setCustomTopic('')
     setActiveTab('debate')
+    setThinkingBot(null)
+    setTypingBot(null)
+    setActiveSpeaker(null)
   }
 
   const toggleBot = (botId: string) => {
@@ -361,6 +388,147 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
           <TabsContent value="debate" className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden mt-0">
             <div className="w-80 space-y-4 flex flex-col py-4">
+              <Card className="p-4 bg-secondary/30 border-border overflow-y-auto">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Robot size={18} weight="duotone" />
+                  AI Experts
+                </h3>
+                <div className="space-y-2 mb-4">
+                  {AI_BOTS.filter(bot => selectedBots.includes(bot.id)).map((bot) => (
+                    <motion.div
+                      key={bot.id}
+                      animate={{
+                        scale: activeSpeaker === bot.id ? 1.05 : 1,
+                        borderColor: activeSpeaker === bot.id ? bot.color : 'var(--border)',
+                      }}
+                      transition={{ duration: 0.3 }}
+                      className={`p-3 rounded-lg border bg-card relative overflow-hidden ${
+                        activeSpeaker === bot.id ? 'glow-effect' : ''
+                      }`}
+                      style={activeSpeaker === bot.id ? { 
+                        borderColor: bot.color,
+                        boxShadow: `0 0 20px ${bot.color}40`
+                      } : {}}
+                    >
+                      <div className="flex items-center gap-3 relative z-10">
+                        <div className="relative">
+                          <Avatar className="h-10 w-10 border-2" style={{ borderColor: bot.color }}>
+                            <AvatarFallback 
+                              className="font-bold text-sm"
+                              style={{ 
+                                backgroundColor: `${bot.color}20`,
+                                color: bot.color
+                              }}
+                            >
+                              {bot.name.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          {activeSpeaker === bot.id && (
+                            <motion.div
+                              className="absolute -inset-1 rounded-full border-2"
+                              style={{ borderColor: bot.color }}
+                              animate={{ 
+                                scale: [1, 1.2, 1],
+                                opacity: [0.5, 0.8, 0.5]
+                              }}
+                              transition={{ 
+                                duration: 1.5, 
+                                repeat: Infinity,
+                                ease: "easeInOut"
+                              }}
+                            />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-semibold text-sm text-foreground truncate">
+                            {bot.name}
+                          </div>
+                          <div className="text-xs text-muted-foreground truncate">
+                            {bot.role}
+                          </div>
+                        </div>
+                        {thinkingBot === bot.id && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="flex items-center gap-1"
+                          >
+                            <Lightbulb 
+                              size={16} 
+                              weight="duotone" 
+                              className="animate-pulse"
+                              style={{ color: bot.color }}
+                            />
+                          </motion.div>
+                        )}
+                        {typingBot === bot.id && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="flex gap-1"
+                          >
+                            {[0, 1, 2].map((i) => (
+                              <motion.div
+                                key={i}
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: bot.color }}
+                                animate={{ 
+                                  y: [-2, 2, -2],
+                                  opacity: [0.5, 1, 0.5]
+                                }}
+                                transition={{ 
+                                  duration: 0.8, 
+                                  repeat: Infinity,
+                                  delay: i * 0.15
+                                }}
+                              />
+                            ))}
+                          </motion.div>
+                        )}
+                        {activeSpeaker === bot.id && !thinkingBot && !typingBot && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex gap-0.5 items-center"
+                          >
+                            {[0, 1, 2, 3, 4].map((i) => (
+                              <motion.div
+                                key={i}
+                                className="w-0.5 rounded-full"
+                                style={{ backgroundColor: bot.color }}
+                                animate={{ 
+                                  height: [4, 12, 6, 14, 8, 4],
+                                  opacity: [0.5, 1, 0.7, 1, 0.6, 0.5]
+                                }}
+                                transition={{ 
+                                  duration: 1.2, 
+                                  repeat: Infinity,
+                                  delay: i * 0.1,
+                                  ease: "easeInOut"
+                                }}
+                              />
+                            ))}
+                          </motion.div>
+                        )}
+                      </div>
+                      {activeSpeaker === bot.id && (
+                        <motion.div
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"
+                          animate={{
+                            x: ['-100%', '100%']
+                          }}
+                          transition={{
+                            duration: 1.5,
+                            repeat: Infinity,
+                            ease: "linear"
+                          }}
+                        />
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </Card>
+
               <Card className="p-4 bg-secondary/30 border-border flex-1 overflow-y-auto">
                 <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
                 <Select 
@@ -485,33 +653,54 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                       {messages.map((message) => (
                         <motion.div
                           key={message.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -20 }}
-                          transition={{ duration: 0.3 }}
+                          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                          transition={{ duration: 0.4, ease: "easeOut" }}
                         >
                           <Card 
                             className={`p-4 border ${
                               message.botId === 'system' 
                                 ? 'bg-muted/30 border-border' 
                                 : 'bg-card border-border hover:border-primary/30'
-                            } transition-colors`}
+                            } transition-all duration-300 relative overflow-hidden`}
                             style={message.botId !== 'system' ? {
                               borderLeftWidth: '3px',
                               borderLeftColor: message.color
                             } : {}}
                           >
-                            <div className="flex items-start gap-3">
-                              <div 
+                            {activeSpeaker === message.botId && (
+                              <motion.div
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent"
+                                animate={{
+                                  x: ['-100%', '100%']
+                                }}
+                                transition={{
+                                  duration: 2,
+                                  repeat: Infinity,
+                                  ease: "linear"
+                                }}
+                              />
+                            )}
+                            <div className="flex items-start gap-3 relative z-10">
+                              <motion.div 
                                 className={`p-2 rounded-lg ${
                                   message.botId === 'system' 
                                     ? 'bg-muted text-muted-foreground' 
                                     : 'bg-primary/10'
                                 }`}
                                 style={message.botId !== 'system' ? { color: message.color } : {}}
+                                animate={activeSpeaker === message.botId ? {
+                                  scale: [1, 1.1, 1],
+                                  rotate: [0, 5, -5, 0]
+                                } : {}}
+                                transition={{
+                                  duration: 2,
+                                  repeat: activeSpeaker === message.botId ? Infinity : 0
+                                }}
                               >
                                 {message.icon}
-                              </div>
+                              </motion.div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
                                   <span className="font-semibold text-foreground">
@@ -531,9 +720,14 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                                     {new Date(message.timestamp).toLocaleTimeString()}
                                   </span>
                                 </div>
-                                <p className="text-sm text-foreground/90 leading-relaxed">
+                                <motion.p 
+                                  className="text-sm text-foreground/90 leading-relaxed"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  transition={{ delay: 0.2, duration: 0.4 }}
+                                >
                                   {message.content}
-                                </p>
+                                </motion.p>
                                 
                                 {message.botId !== 'system' && (
                                   <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border">
@@ -556,7 +750,12 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                                       {hasVoted(message.id) ? 'Voted' : 'Vote'}
                                     </Button>
                                     {message.votes > 0 && (
-                                      <div className="flex items-center gap-1.5 text-primary">
+                                      <motion.div 
+                                        className="flex items-center gap-1.5 text-primary"
+                                        initial={{ scale: 0 }}
+                                        animate={{ scale: 1 }}
+                                        transition={{ type: "spring", stiffness: 300 }}
+                                      >
                                         <ThumbsUp size={14} weight="fill" />
                                         <span className="font-bold font-mono text-sm">
                                           {message.votes}
@@ -564,7 +763,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                                         <span className="text-xs text-muted-foreground">
                                           {message.votes === 1 ? 'vote' : 'votes'}
                                         </span>
-                                      </div>
+                                      </motion.div>
                                     )}
                                   </div>
                                 )}
@@ -575,14 +774,67 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                       ))}
                     </AnimatePresence>
                     
-                    {isDebating && (
+                    {(thinkingBot || typingBot) && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        className="flex items-center gap-3 p-4 bg-card/50 rounded-lg border border-border"
+                      >
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        >
+                          {thinkingBot ? (
+                            <Lightbulb 
+                              size={20} 
+                              weight="duotone" 
+                              className="text-primary"
+                            />
+                          ) : (
+                            <ChatCenteredDots 
+                              size={20} 
+                              weight="duotone" 
+                              className="text-accent"
+                            />
+                          )}
+                        </motion.div>
+                        <div className="flex-1">
+                          <div className="text-sm font-medium text-foreground">
+                            {AI_BOTS.find(b => b.id === (thinkingBot || typingBot))?.name}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {thinkingBot ? 'Analyzing arguments...' : 'Crafting response...'}
+                          </div>
+                        </div>
+                        <div className="flex gap-1">
+                          {[0, 1, 2].map((i) => (
+                            <motion.div
+                              key={i}
+                              className="w-2 h-2 rounded-full bg-primary"
+                              animate={{ 
+                                scale: [1, 1.5, 1],
+                                opacity: [0.3, 1, 0.3]
+                              }}
+                              transition={{ 
+                                duration: 1, 
+                                repeat: Infinity,
+                                delay: i * 0.2
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                    
+                    {isDebating && !thinkingBot && !typingBot && (
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         className="flex items-center justify-center gap-2 text-primary py-4"
                       >
                         <Robot size={20} className="animate-pulse" weight="duotone" />
-                        <span className="text-sm font-medium">AI experts are discussing...</span>
+                        <span className="text-sm font-medium">Preparing next round...</span>
                       </motion.div>
                     )}
                   </div>
@@ -616,21 +868,33 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                       transition={{ delay: index * 0.1 }}
                       className="relative"
                     >
-                      <div 
+                      <motion.div 
                         className={`p-4 rounded-lg border transition-all ${
                           index === 0 
                             ? 'border-accent bg-accent/10 glow-accent' 
                             : 'border-border bg-card'
                         }`}
+                        whileHover={{ scale: 1.02 }}
+                        transition={{ type: "spring", stiffness: 300 }}
                       >
                         <div className="flex items-center gap-4">
-                          <div className="flex items-center justify-center w-12 h-12 rounded-full bg-background/50 font-bold text-foreground text-lg">
+                          <motion.div 
+                            className="flex items-center justify-center w-12 h-12 rounded-full bg-background/50 font-bold text-foreground text-lg"
+                            animate={index === 0 ? {
+                              scale: [1, 1.1, 1],
+                              rotate: [0, 5, -5, 0]
+                            } : {}}
+                            transition={{
+                              duration: 2,
+                              repeat: index === 0 ? Infinity : 0
+                            }}
+                          >
                             {index === 0 ? (
                               <Crown size={24} weight="fill" className="text-accent" />
                             ) : (
                               <span>{index + 1}</span>
                             )}
-                          </div>
+                          </motion.div>
                           <div className="flex-1 min-w-0">
                             <div className="font-semibold text-lg text-foreground truncate">
                               {bot.name}
@@ -640,23 +904,50 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="flex items-center gap-2 text-primary">
+                            <motion.div 
+                              className="flex items-center gap-2 text-primary"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ 
+                                delay: index * 0.1 + 0.3,
+                                type: "spring",
+                                stiffness: 200
+                              }}
+                            >
                               <ThumbsUp size={18} weight="fill" />
                               <span className="font-bold text-2xl font-mono">{bot.votes}</span>
-                            </div>
+                            </motion.div>
                             <div className="text-sm text-muted-foreground">
                               {bot.messages} arguments
                             </div>
                           </div>
                         </div>
                         {index === 0 && bot.votes > 0 && (
-                          <div className="mt-3 pt-3 border-t border-accent/30">
+                          <motion.div 
+                            className="mt-3 pt-3 border-t border-accent/30"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.5 }}
+                          >
                             <p className="text-sm text-accent font-medium">
                               🏆 Most Convincing Expert
                             </p>
-                          </div>
+                          </motion.div>
                         )}
-                      </div>
+                        {index === 0 && (
+                          <motion.div
+                            className="absolute inset-0 bg-gradient-to-r from-transparent via-accent/20 to-transparent rounded-lg"
+                            animate={{
+                              x: ['-100%', '100%']
+                            }}
+                            transition={{
+                              duration: 3,
+                              repeat: Infinity,
+                              ease: "linear"
+                            }}
+                          />
+                        )}
+                      </motion.div>
                     </motion.div>
                   ))
                 )}
@@ -691,26 +982,72 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {AI_BOTS.map(bot => (
-                      <div
+                      <motion.div
                         key={bot.id}
                         onClick={() => !isDebating && toggleBot(bot.id)}
-                        className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                        className={`p-4 rounded-lg border cursor-pointer transition-all relative overflow-hidden ${
                           selectedBots.includes(bot.id)
                             ? 'border-primary bg-primary/10'
                             : 'border-border bg-card hover:border-primary/50'
                         } ${isDebating ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        whileHover={!isDebating ? { scale: 1.03 } : {}}
+                        whileTap={!isDebating ? { scale: 0.98 } : {}}
+                        animate={selectedBots.includes(bot.id) ? {
+                          borderColor: bot.color,
+                        } : {}}
+                        transition={{ type: "spring", stiffness: 300 }}
                       >
+                        {selectedBots.includes(bot.id) && (
+                          <motion.div
+                            className="absolute top-2 right-2"
+                            initial={{ scale: 0, rotate: -180 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <div 
+                              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                              style={{ 
+                                backgroundColor: bot.color,
+                                color: 'oklch(0.15 0.02 265)'
+                              }}
+                            >
+                              ✓
+                            </div>
+                          </motion.div>
+                        )}
                         <div className="flex items-center gap-3 mb-2">
-                          <div style={{ color: bot.color }}>
+                          <motion.div 
+                            style={{ color: bot.color }}
+                            animate={selectedBots.includes(bot.id) ? {
+                              rotate: [0, 10, -10, 0],
+                              scale: [1, 1.1, 1]
+                            } : {}}
+                            transition={{
+                              duration: 0.5
+                            }}
+                          >
                             {bot.icon}
-                          </div>
+                          </motion.div>
                           <div>
                             <div className="font-semibold text-foreground">{bot.name}</div>
                             <div className="text-xs text-muted-foreground">{bot.role}</div>
                           </div>
                         </div>
                         <p className="text-xs text-foreground/70">{bot.expertise}</p>
-                      </div>
+                        {selectedBots.includes(bot.id) && (
+                          <motion.div
+                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"
+                            animate={{
+                              x: ['-100%', '100%']
+                            }}
+                            transition={{
+                              duration: 2,
+                              repeat: Infinity,
+                              ease: "linear"
+                            }}
+                          />
+                        )}
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -718,14 +1055,35 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 <div>
                   <h4 className="text-lg font-semibold text-foreground mb-3">Debate Info</h4>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                    <motion.div 
+                      className="p-4 bg-secondary/50 rounded-lg border border-border relative overflow-hidden"
+                      whileHover={{ scale: 1.05, borderColor: 'oklch(0.75 0.15 195)' }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                    >
                       <div className="text-sm text-muted-foreground mb-1">Selected Experts</div>
-                      <div className="text-2xl font-bold text-primary font-mono">{selectedBots.length}</div>
-                    </div>
-                    <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                      <motion.div 
+                        className="text-2xl font-bold text-primary font-mono"
+                        key={selectedBots.length}
+                        initial={{ scale: 1.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: "spring", stiffness: 200 }}
+                      >
+                        {selectedBots.length}
+                      </motion.div>
+                      <motion.div
+                        className="absolute inset-0 bg-primary/5 rounded-lg"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: selectedBots.length > 0 ? 1 : 0 }}
+                      />
+                    </motion.div>
+                    <motion.div 
+                      className="p-4 bg-secondary/50 rounded-lg border border-border"
+                      whileHover={{ scale: 1.05, borderColor: 'oklch(0.80 0.20 150)' }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                    >
                       <div className="text-sm text-muted-foreground mb-1">Debate Rounds</div>
                       <div className="text-2xl font-bold text-primary font-mono">{maxRounds}</div>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </div>
