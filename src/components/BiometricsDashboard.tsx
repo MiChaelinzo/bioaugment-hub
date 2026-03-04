@@ -10,13 +10,14 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
-import { Heart, Heartbeat, Moon, Lightning, Thermometer, Drop, FirstAidKit, Flask, Brain, Plus, TrendUp, TrendDown, Minus, Link as LinkIcon, Sparkle } from '@phosphor-icons/react'
+import { Heart, Heartbeat, Moon, Lightning, Thermometer, Drop, FirstAidKit, Flask, Brain, Plus, TrendUp, TrendDown, Minus, Link as LinkIcon, Sparkle, DeviceMobile, Bluetooth, WifiHigh, Usb } from '@phosphor-icons/react'
 import { BiometricReading, BiometricDevice, BiometricType, BiometricGoal, BiometricCorrelation, BiometricSummary, BiometricAlert, Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { HeartRateMonitor } from '@/components/HeartRateMonitor'
 import { SleepQualityTracker } from '@/components/SleepQualityTracker'
+import { DeviceIntegration } from '@/components/DeviceIntegration'
 
 interface BiometricsDashboardProps {
   augmentations: Augmentation[]
@@ -33,6 +34,16 @@ const BIOMETRIC_ICONS: Record<BiometricType, any> = {
   'glucose': Flask,
   'stress': Brain,
   'recovery': Sparkle,
+  'respiration-rate': Heartbeat,
+  'vo2-max': Lightning,
+  'skin-temperature': Thermometer,
+  'hydration': Drop,
+  'calories': Lightning,
+  'weight': FirstAidKit,
+  'body-fat': FirstAidKit,
+  'ecg': Heart,
+  'steps': Heartbeat,
+  'sleep-stages': Moon,
 }
 
 const BIOMETRIC_UNITS: Record<BiometricType, string> = {
@@ -46,6 +57,16 @@ const BIOMETRIC_UNITS: Record<BiometricType, string> = {
   'glucose': 'mg/dL',
   'stress': 'score',
   'recovery': 'score',
+  'respiration-rate': 'bpm',
+  'vo2-max': 'ml/kg/min',
+  'skin-temperature': '°F',
+  'hydration': '%',
+  'calories': 'kcal',
+  'weight': 'lbs',
+  'body-fat': '%',
+  'ecg': 'ms',
+  'steps': 'steps',
+  'sleep-stages': 'hours',
 }
 
 const BIOMETRIC_LABELS: Record<BiometricType, string> = {
@@ -59,6 +80,16 @@ const BIOMETRIC_LABELS: Record<BiometricType, string> = {
   'glucose': 'Blood Glucose',
   'stress': 'Stress Level',
   'recovery': 'Recovery Score',
+  'respiration-rate': 'Respiration Rate',
+  'vo2-max': 'VO2 Max',
+  'skin-temperature': 'Skin Temperature',
+  'hydration': 'Hydration Level',
+  'calories': 'Calories Burned',
+  'weight': 'Body Weight',
+  'body-fat': 'Body Fat %',
+  'ecg': 'ECG',
+  'steps': 'Steps',
+  'sleep-stages': 'Sleep Stages',
 }
 
 export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps) {
@@ -304,17 +335,12 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
         if (change > 5) trend = 'improving'
         else if (change < -5) trend = 'declining'
 
-        const insights: Record<BiometricType, string> = {
+        const insights: Partial<Record<BiometricType, string>> = {
           'heart-rate': trend === 'improving' ? 'Resting heart rate improved, indicating better cardiovascular fitness' : 'Heart rate showing normal patterns',
           'sleep': trend === 'improving' ? 'Sleep quality has increased since starting augmentation' : 'Sleep patterns remain consistent',
           'hrv': trend === 'improving' ? 'Heart rate variability improved, suggesting better stress resilience' : 'HRV within normal range',
           'recovery': trend === 'improving' ? 'Recovery scores trending upward, augmentation may be enhancing adaptation' : 'Recovery scores stable',
           'stress': trend === 'declining' ? 'Stress levels have decreased, positive augmentation effect' : 'Stress levels unchanged',
-          'activity': '',
-          'temperature': '',
-          'blood-oxygen': '',
-          'blood-pressure': '',
-          'glucose': '',
         }
 
         correlations.push({
@@ -323,7 +349,7 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
           augmentationName: aug.name,
           correlationScore,
           trend,
-          insight: insights[bioType],
+          insight: insights[bioType] || 'Data being analyzed for correlations',
           dataPoints: relevantReadings.length,
           lastUpdated: new Date().toISOString(),
         })
@@ -341,10 +367,26 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
     setShowCorrelationsDialog(true)
   }
 
+  const handleDeviceConnected = (device: BiometricDevice) => {
+    setDevices(current => {
+      const existing = (current || []).find(d => d.id === device.id)
+      if (existing) {
+        return (current || []).map(d => d.id === device.id ? device : d)
+      }
+      return [...(current || []), device]
+    })
+  }
+
+  const handleReadingReceived = (reading: BiometricReading) => {
+    setReadings(current => [...(current || []), reading])
+  }
+
   const biometricTypes: BiometricType[] = [
     'heart-rate', 'sleep', 'activity', 'hrv', 
     'temperature', 'blood-oxygen', 'blood-pressure', 
-    'glucose', 'stress', 'recovery'
+    'glucose', 'stress', 'recovery', 'respiration-rate',
+    'vo2-max', 'skin-temperature', 'hydration', 'calories',
+    'weight', 'body-fat', 'ecg', 'steps', 'sleep-stages'
   ]
 
   const summaries = biometricTypes.map(type => calculateSummary(type)).filter(s => s !== null) as BiometricSummary[]
@@ -439,69 +481,107 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {(devices || []).map(device => (
-          <motion.div
-            key={device.id}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-4 border border-border bg-card rounded-xl hover:border-primary/50 transition-all"
-          >
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <h3 className="font-semibold text-foreground">{device.name}</h3>
-                <p className="text-xs text-muted-foreground capitalize">{device.type.replace('-', ' ')}</p>
+        {(devices || []).slice(0, 3).map(device => {
+          const ConnectionIcon = device.connectionType === 'bluetooth' ? Bluetooth : 
+                                device.connectionType === 'wifi' ? WifiHigh :
+                                device.connectionType === 'usb' ? Usb : Lightning
+          
+          return (
+            <motion.div
+              key={device.id}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="p-4 border border-border bg-card rounded-xl hover:border-primary/50 transition-all"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h3 className="font-semibold text-foreground">{device.name}</h3>
+                  <p className="text-xs text-muted-foreground capitalize">{device.type.replace('-', ' ')}</p>
+                </div>
+                <Badge variant={device.connected ? 'default' : 'secondary'} className={device.connected ? 'bg-accent' : ''}>
+                  {device.connected ? 'Connected' : 'Disconnected'}
+                </Badge>
               </div>
-              <Badge variant={device.connected ? 'default' : 'secondary'} className={device.connected ? 'bg-accent' : ''}>
-                {device.connected ? 'Connected' : 'Disconnected'}
-              </Badge>
-            </div>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Manufacturer</span>
-                <span className="text-foreground">{device.manufacturer}</span>
-              </div>
-              {device.batteryLevel && (
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Battery</span>
-                  <div className="flex items-center gap-2">
-                    <Progress value={device.batteryLevel} className="w-16 h-2" />
-                    <span className="text-foreground font-mono text-xs">{device.batteryLevel}%</span>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Manufacturer</span>
+                  <span className="text-foreground">{device.manufacturer}</span>
+                </div>
+                {device.connectionType && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Connection</span>
+                    <div className="flex items-center gap-1 text-foreground">
+                      <ConnectionIcon size={12} weight="fill" />
+                      <span className="capitalize text-xs">{device.connectionType}</span>
+                    </div>
+                  </div>
+                )}
+                {device.batteryLevel && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Battery</span>
+                    <div className="flex items-center gap-2">
+                      <Progress value={device.batteryLevel} className="w-16 h-2" />
+                      <span className="text-foreground font-mono text-xs">{device.batteryLevel}%</span>
+                    </div>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Last Sync</span>
+                  <span className="text-foreground">{new Date(device.lastSync).toLocaleTimeString()}</span>
+                </div>
+                <div className="pt-2">
+                  <p className="text-xs text-muted-foreground mb-2">Supported Metrics:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {device.supportedMetrics.slice(0, 4).map(metric => {
+                      const Icon = BIOMETRIC_ICONS[metric]
+                      return (
+                        <div key={metric} className="p-1 rounded bg-primary/10 text-primary" title={BIOMETRIC_LABELS[metric]}>
+                          <Icon size={14} weight="fill" />
+                        </div>
+                      )
+                    })}
+                    {device.supportedMetrics.length > 4 && (
+                      <Badge variant="outline" className="text-xs">+{device.supportedMetrics.length - 4}</Badge>
+                    )}
                   </div>
                 </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Last Sync</span>
-                <span className="text-foreground">{new Date(device.lastSync).toLocaleTimeString()}</span>
               </div>
-              <div className="pt-2">
-                <p className="text-xs text-muted-foreground mb-2">Supported Metrics:</p>
-                <div className="flex flex-wrap gap-1">
-                  {device.supportedMetrics.slice(0, 4).map(metric => {
-                    const Icon = BIOMETRIC_ICONS[metric]
-                    return (
-                      <div key={metric} className="p-1 rounded bg-primary/10 text-primary" title={BIOMETRIC_LABELS[metric]}>
-                        <Icon size={14} weight="fill" />
-                      </div>
-                    )
-                  })}
-                  {device.supportedMetrics.length > 4 && (
-                    <Badge variant="outline" className="text-xs">+{device.supportedMetrics.length - 4}</Badge>
-                  )}
-                </div>
-              </div>
-            </div>
+            </motion.div>
+          )
+        })}
+        {(devices || []).length > 3 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="p-4 border border-dashed border-border bg-card/50 rounded-xl hover:border-primary/50 transition-all flex items-center justify-center"
+          >
+            <Button variant="ghost" onClick={() => setShowAddDeviceDialog(true)}>
+              <Plus size={24} className="mr-2" weight="bold" />
+              View All Devices
+            </Button>
           </motion.div>
-        ))}
+        )}
       </div>
 
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="bg-card border border-border">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="devices">
+            <DeviceMobile size={16} className="mr-1" weight="duotone" />
+            Devices
+          </TabsTrigger>
           <TabsTrigger value="heart-rate">Heart Rate</TabsTrigger>
           <TabsTrigger value="sleep">Sleep Quality</TabsTrigger>
           <TabsTrigger value="readings">Readings</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="devices" className="space-y-4">
+          <DeviceIntegration 
+            onDeviceConnected={handleDeviceConnected}
+            onReadingReceived={handleReadingReceived}
+          />
+        </TabsContent>
 
         <TabsContent value="heart-rate" className="space-y-4">
           <HeartRateMonitor />

@@ -300,7 +300,27 @@ export interface CommunityUser {
   joinDate: string
 }
 
-export type BiometricType = 'heart-rate' | 'sleep' | 'activity' | 'hrv' | 'temperature' | 'blood-oxygen' | 'blood-pressure' | 'glucose' | 'stress' | 'recovery'
+export type BiometricType = 
+  | 'heart-rate' 
+  | 'sleep' 
+  | 'activity' 
+  | 'hrv' 
+  | 'temperature' 
+  | 'blood-oxygen' 
+  | 'blood-pressure' 
+  | 'glucose' 
+  | 'stress' 
+  | 'recovery'
+  | 'respiration-rate'
+  | 'vo2-max'
+  | 'skin-temperature'
+  | 'hydration'
+  | 'calories'
+  | 'weight'
+  | 'body-fat'
+  | 'ecg'
+  | 'steps'
+  | 'sleep-stages'
 
 export interface BiometricReading {
   id: string
@@ -317,12 +337,16 @@ export interface BiometricReading {
 export interface BiometricDevice {
   id: string
   name: string
-  type: 'smartwatch' | 'fitness-tracker' | 'smart-ring' | 'medical-monitor' | 'manual-input'
+  type: 'smartwatch' | 'fitness-tracker' | 'smart-ring' | 'medical-monitor' | 'manual-input' | 'smart-scale' | 'ecg-monitor' | 'pulse-oximeter' | 'thermometer' | 'sleep-tracker'
   manufacturer: string
   connected: boolean
   lastSync: string
   supportedMetrics: BiometricType[]
   batteryLevel?: number
+  connectionType?: 'bluetooth' | 'wifi' | 'usb' | 'api'
+  apiKey?: string
+  firmwareVersion?: string
+  serialNumber?: string
 }
 
 export interface BiometricGoal {
