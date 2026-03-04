@@ -20,9 +20,11 @@
 
 *A transhumanist enhancement platform powered by Amazon Nova.*
 
-[▶️ Watch the 3-Minute BioAugment AI Demo on YouTube](https://www.youtube.com/watch?v=Srn8TZY-elo)
+## 🎥 Project Demo ⏯️
 
-**[🚀 LIVE TEST APP]([http://localhost:5173](https://bioaugment-hub--michaelinzo.github.app/))**
+[![BioAugment AI Demo Video](https://img.youtube.com/vi/Srn8TZY-elo/maxresdefault.jpg)](https://www.youtube.com/watch?v=Srn8TZY-elo "Click to Watch the BioAugment AI Demo")
+
+**[🚀🌐 LIVE TEST APP]([http://bioaugment-hub--michaelinzo.github.app](https://bioaugment-hub--michaelinzo.github.app/))**
 
 *Experience a cyberpunk-inspired interface designed for the future of human enhancement*
 
