@@ -30,7 +30,8 @@ import { VRVisualization } from '@/components/VRVisualization'
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
 import { QuickActionsMenu } from '@/components/QuickActionsMenu'
 import { ShareCard } from '@/components/ShareCard'
-import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar } from '@phosphor-icons/react'
+import { CommunityFeed } from '@/components/CommunityFeed'
+import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -980,6 +981,10 @@ function MainApp({
                 <Books size={18} className="mr-2" />
                 Library
               </TabsTrigger>
+              <TabsTrigger value="community" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Users size={18} className="mr-2" />
+                Community
+              </TabsTrigger>
               <TabsTrigger value="shop" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Storefront size={18} className="mr-2" />
                 Cyber Shop
@@ -1161,6 +1166,10 @@ function MainApp({
                   ))}
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="community" className="space-y-6">
+              <CommunityFeed currentUsername={userProfile.username} />
             </TabsContent>
 
             <TabsContent value="shop" className="space-y-6">

@@ -248,3 +248,54 @@ export interface ShareSettings {
   watermark: boolean
   defaultPrivacy: 'public' | 'private' | 'friends-only'
 }
+
+export interface CommunityPost {
+  id: string
+  userId: string
+  username: string
+  userAvatar?: string
+  augmentationName: string
+  augmentationType: AugmentationType
+  effectiveness: number
+  progressUpdate: string
+  achievements?: string[]
+  metrics?: {
+    currentValue: number
+    previousValue: number
+    improvement: number
+    duration: string
+  }
+  images?: string[]
+  timestamp: string
+  likes: number
+  comments: CommunityComment[]
+  shares: number
+  tags?: string[]
+  isVerified?: boolean
+  likedByUser?: boolean
+}
+
+export interface CommunityComment {
+  id: string
+  userId: string
+  username: string
+  userAvatar?: string
+  content: string
+  timestamp: string
+  likes: number
+  likedByUser?: boolean
+}
+
+export interface CommunityUser {
+  id: string
+  username: string
+  avatar?: string
+  bio?: string
+  augmentationCount: number
+  followers: number
+  following: number
+  totalEffectiveness: number
+  achievements: string[]
+  verified: boolean
+  joinDate: string
+}
