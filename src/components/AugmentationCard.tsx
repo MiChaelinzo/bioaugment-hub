@@ -4,7 +4,7 @@ import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { AugmentationIcon } from './AugmentationIcon'
-import { ChartLine, Plus, Warning, CheckCircle, Info } from '@phosphor-icons/react'
+import { ChartLine, Plus, Warning, CheckCircle, Info, Share } from '@phosphor-icons/react'
 import { Augmentation, AugmentationStatus } from '@/lib/types'
 import { checkAugmentationCompatibility, getCompatibilityColor, getCompatibilityBgColor, getCompatibilityLabel } from '@/lib/compatibility'
 import { motion } from 'framer-motion'
@@ -14,6 +14,7 @@ interface AugmentationCardProps {
   allAugmentations: Augmentation[]
   onView: (id: string) => void
   onLog: (id: string) => void
+  onShare?: (id: string) => void
 }
 
 const statusConfig: Record<AugmentationStatus, { label: string; className: string }> = {
@@ -23,7 +24,7 @@ const statusConfig: Record<AugmentationStatus, { label: string; className: strin
   archived: { label: 'Archived', className: 'bg-secondary text-secondary-foreground' },
 }
 
-export function AugmentationCard({ augmentation, allAugmentations, onView, onLog }: AugmentationCardProps) {
+export function AugmentationCard({ augmentation, allAugmentations, onView, onLog, onShare }: AugmentationCardProps) {
   const statusInfo = statusConfig[augmentation.status]
   const compatibilityStatus = checkAugmentationCompatibility(augmentation, allAugmentations)
 
@@ -153,6 +154,19 @@ export function AugmentationCard({ augmentation, allAugmentations, onView, onLog
               <Plus size={16} className="mr-1" />
               Log
             </Button>
+            {onShare && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-primary/30 hover:bg-primary/10 hover:border-primary"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onShare(augmentation.id)
+                }}
+              >
+                <Share size={16} weight="duotone" />
+              </Button>
+            )}
           </div>
         </div>
       </Card>

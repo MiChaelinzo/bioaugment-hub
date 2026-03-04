@@ -203,3 +203,48 @@ export interface OnboardingStep {
   description: string
   completed: boolean
 }
+
+export interface ShareableCard {
+  id: string
+  augmentationId: string
+  augmentationName: string
+  type: AugmentationType
+  effectiveness: number
+  startDate: string
+  duration: string
+  achievements: string[]
+  metrics: {
+    currentValue: number
+    improvement: number
+    trend: 'up' | 'down' | 'stable'
+  }
+  shareDate: string
+  username: string
+  isPublic: boolean
+}
+
+export interface SocialShare {
+  id: string
+  userId: string
+  username: string
+  shareType: 'progress' | 'milestone' | 'achievement' | 'stack'
+  content: ShareableCard
+  platform?: 'twitter' | 'linkedin' | 'discord' | 'direct-link'
+  shareUrl?: string
+  createdAt: string
+  views: number
+  reactions: {
+    likes: number
+    inspiring: number
+    support: number
+  }
+}
+
+export interface ShareSettings {
+  allowPublicSharing: boolean
+  showUsername: boolean
+  showEffectiveness: boolean
+  showMetrics: boolean
+  watermark: boolean
+  defaultPrivacy: 'public' | 'private' | 'friends-only'
+}

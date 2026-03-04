@@ -29,6 +29,7 @@ import { ConflictsDashboard } from '@/components/ConflictsDashboard'
 import { VRVisualization } from '@/components/VRVisualization'
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard'
 import { QuickActionsMenu } from '@/components/QuickActionsMenu'
+import { ShareCard } from '@/components/ShareCard'
 import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
@@ -137,6 +138,8 @@ function MainApp({
   const [showPaymentDialog, setShowPaymentDialog] = useState(false)
   const [showCompatibilityChecker, setShowCompatibilityChecker] = useState(false)
   const [showVRVisualization, setShowVRVisualization] = useState(false)
+  const [showShareCard, setShowShareCard] = useState(false)
+  const [augmentationToShare, setAugmentationToShare] = useState<Augmentation | null>(null)
   
   const [wallet] = useKV<WalletData>('cyber-wallet', {
     balance: 150000,
@@ -844,6 +847,14 @@ function MainApp({
     toast.success(`${item.name} has been added to your augmentations!`)
   }
 
+  const handleShareAugmentation = (id: string) => {
+    const aug = (augmentations || []).find(a => a.id === id)
+    if (aug) {
+      setAugmentationToShare(aug)
+      setShowShareCard(true)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[oklch(0.15_0.02_265)] via-[oklch(0.12_0.03_280)] to-[oklch(0.10_0.04_250)]" />
@@ -1019,6 +1030,7 @@ function MainApp({
                         allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
+                        onShare={handleShareAugmentation}
                       />
                     ))}
                   </div>
@@ -1179,6 +1191,7 @@ function MainApp({
                         allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
+                        onShare={handleShareAugmentation}
                       />
                     ))}
                   </div>
@@ -1200,6 +1213,7 @@ function MainApp({
                         allAugmentations={augmentations || []}
                         onView={handleViewAugmentation}
                         onLog={handleLogProgress}
+                        onShare={handleShareAugmentation}
                       />
                     ))}
                   </div>
@@ -1443,6 +1457,18 @@ function MainApp({
         isOpen={showVRVisualization}
         onClose={() => setShowVRVisualization(false)}
       />
+
+      {augmentationToShare && (
+        <ShareCard
+          augmentation={augmentationToShare}
+          isOpen={showShareCard}
+          onClose={() => {
+            setShowShareCard(false)
+            setAugmentationToShare(null)
+          }}
+          username={userProfile.username}
+        />
+      )}
 
       <QuickActionsMenu
         onAddAugmentation={() => setShowAddDialog(true)}
