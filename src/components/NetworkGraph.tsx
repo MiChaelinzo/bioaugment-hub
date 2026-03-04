@@ -78,6 +78,10 @@ export function NetworkGraph({ augmentations, conflictMap, onNodeClick }: Networ
     activeAugs.forEach(aug => {
       const conflicts = conflictMap.get(aug.id) || []
       conflicts.forEach(conflict => {
+        if (conflict.conflictingAugmentationId === 'system') {
+          return
+        }
+        
         const pairKey = [aug.id, conflict.conflictingAugmentationId].sort().join('-')
         
         if (!processedPairs.has(pairKey)) {
