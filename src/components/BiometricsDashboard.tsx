@@ -20,6 +20,7 @@ import { SleepQualityTracker } from '@/components/SleepQualityTracker'
 import { DeviceIntegration } from '@/components/DeviceIntegration'
 import { SpO2Monitor } from '@/components/SpO2Monitor'
 import { RespiratoryRateMonitor } from '@/components/RespiratoryRateMonitor'
+import { ECGMonitor } from '@/components/ECGMonitor'
 
 interface BiometricsDashboardProps {
   augmentations: Augmentation[]
@@ -573,6 +574,7 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
             Devices
           </TabsTrigger>
           <TabsTrigger value="heart-rate">Heart Rate</TabsTrigger>
+          <TabsTrigger value="ecg">ECG/EKG</TabsTrigger>
           <TabsTrigger value="spo2">Blood Oxygen</TabsTrigger>
           <TabsTrigger value="respiration">Respiration</TabsTrigger>
           <TabsTrigger value="sleep">Sleep Quality</TabsTrigger>
@@ -589,6 +591,10 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
 
         <TabsContent value="heart-rate" className="space-y-4">
           <HeartRateMonitor />
+        </TabsContent>
+
+        <TabsContent value="ecg" className="space-y-4">
+          <ECGMonitor />
         </TabsContent>
 
         <TabsContent value="spo2" className="space-y-4">
