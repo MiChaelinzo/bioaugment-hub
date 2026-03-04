@@ -1169,7 +1169,7 @@ function MainApp({
             </TabsContent>
 
             <TabsContent value="community" className="space-y-6">
-              <CommunityFeed currentUsername={userProfile.username} />
+              <CommunityFeed currentUsername={userProfile.username} userAugmentations={augmentations || []} />
             </TabsContent>
 
             <TabsContent value="shop" className="space-y-6">

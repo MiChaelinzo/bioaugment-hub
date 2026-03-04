@@ -25,30 +25,42 @@ import {
   MagnifyingGlass,
   UserCircle,
   Clock,
-  ArrowUp
+  ArrowUp,
+  Sparkle,
+  Robot
 } from '@phosphor-icons/react'
-import { CommunityPost, CommunityComment, AugmentationType } from '@/lib/types'
+import { CommunityPost, CommunityComment, AugmentationType, Augmentation } from '@/lib/types'
 import { toast } from 'sonner'
 
 interface CommunityFeedProps {
   currentUsername: string
+  userAugmentations?: Augmentation[]
 }
 
-export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
+export function CommunityFeed({ currentUsername, userAugmentations = [] }: CommunityFeedProps) {
   const [posts, setPosts] = useKV<CommunityPost[]>('community-posts', [])
-  const [filter, setFilter] = useState<'all' | 'trending' | 'recent' | 'following'>('all')
+  const [filter, setFilter] = useState<'all' | 'trending' | 'recent' | 'recommended'>('all')
   const [typeFilter, setTypeFilter] = useState<AugmentationType | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null)
   const [showCommentDialog, setShowCommentDialog] = useState(false)
   const [newComment, setNewComment] = useState('')
   const [isLoadingAI, setIsLoadingAI] = useState(false)
+  const [recommendedPostIds, setRecommendedPostIds] = useState<string[]>([])
+  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
+  const [recommendationReason, setRecommendationReason] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if ((posts || []).length === 0) {
       generateInitialPosts()
     }
   }, [])
+
+  useEffect(() => {
+    if (filter === 'recommended' && userAugmentations.length > 0 && (posts || []).length > 0 && recommendedPostIds.length === 0) {
+      generateRecommendations()
+    }
+  }, [filter, userAugmentations, posts])
 
   const generateInitialPosts = async () => {
     setIsLoadingAI(true)
@@ -106,6 +118,76 @@ export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
       toast.error('Failed to load community feed')
     } finally {
       setIsLoadingAI(false)
+    }
+  }
+
+  const generateRecommendations = async () => {
+    if (userAugmentations.length === 0 || (posts || []).length === 0) {
+      return
+    }
+
+    setIsLoadingRecommendations(true)
+    try {
+      const userAugSummary = userAugmentations.map(aug => ({
+        name: aug.name,
+        type: aug.type,
+        effectiveness: aug.effectiveness,
+        status: aug.status
+      }))
+
+      const postsData = (posts || []).map(post => ({
+        id: post.id,
+        augmentationName: post.augmentationName,
+        augmentationType: post.augmentationType,
+        effectiveness: post.effectiveness,
+        progressUpdate: post.progressUpdate,
+        tags: post.tags || [],
+        achievements: post.achievements || []
+      }))
+
+      const promptText = `Analyze the user's augmentations and recommend the most relevant community posts for them.
+
+User's Augmentations:
+${JSON.stringify(userAugSummary, null, 2)}
+
+Available Posts:
+${JSON.stringify(postsData, null, 2)}
+
+Based on the user's current augmentations, identify posts that would be most valuable to them. Consider:
+1. Similar augmentation types they're already using
+2. Complementary augmentations that could enhance their current stack
+3. Posts with high effectiveness in areas they're exploring
+4. Posts with relevant achievements or progress patterns
+5. Posts addressing similar goals or challenges
+
+Return as JSON with the top 5-8 most relevant post recommendations:
+{
+  "recommendations": [
+    {
+      "postId": "string",
+      "relevanceScore": number (0-100),
+      "reason": "string (one concise sentence explaining why this post is relevant to the user)"
+    }
+  ]
+}`
+
+      const response = await invokeNova(promptText, true)
+      const data = JSON.parse(response)
+      
+      const postIds = data.recommendations.map((rec: any) => rec.postId)
+      const reasons: Record<string, string> = {}
+      data.recommendations.forEach((rec: any) => {
+        reasons[rec.postId] = rec.reason
+      })
+
+      setRecommendedPostIds(postIds)
+      setRecommendationReason(reasons)
+      toast.success(`Found ${postIds.length} personalized recommendations!`)
+    } catch (error) {
+      console.error('Error generating recommendations:', error)
+      toast.error('Failed to generate recommendations')
+    } finally {
+      setIsLoadingRecommendations(false)
     }
   }
 
@@ -177,11 +259,17 @@ export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
       if (searchQuery && !post.augmentationName.toLowerCase().includes(searchQuery.toLowerCase()) &&
           !post.username.toLowerCase().includes(searchQuery.toLowerCase()) &&
           !post.progressUpdate.toLowerCase().includes(searchQuery.toLowerCase())) return false
+      if (filter === 'recommended' && !recommendedPostIds.includes(post.id)) return false
       return true
     })
     .sort((a, b) => {
       if (filter === 'trending') return b.likes - a.likes
       if (filter === 'recent') return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      if (filter === 'recommended') {
+        const aIndex = recommendedPostIds.indexOf(a.id)
+        const bIndex = recommendedPostIds.indexOf(b.id)
+        return aIndex - bIndex
+      }
       return 0
     })
 
@@ -240,6 +328,12 @@ export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
                 <SelectItem value="all">All Posts</SelectItem>
                 <SelectItem value="trending">Trending</SelectItem>
                 <SelectItem value="recent">Recent</SelectItem>
+                <SelectItem value="recommended">
+                  <div className="flex items-center gap-2">
+                    <Robot size={16} className="text-primary" />
+                    Recommended
+                  </div>
+                </SelectItem>
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
@@ -261,6 +355,17 @@ export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
                 <SelectItem value="social">Social</SelectItem>
               </SelectContent>
             </Select>
+            {userAugmentations.length > 0 && filter === 'recommended' && recommendedPostIds.length === 0 && (
+              <Button
+                onClick={generateRecommendations}
+                variant="outline"
+                className="border-primary/30 hover:bg-primary/10 whitespace-nowrap"
+                disabled={isLoadingRecommendations}
+              >
+                <Robot size={20} className="mr-2 text-primary" weight="duotone" />
+                {isLoadingRecommendations ? 'Analyzing...' : 'Get Recommendations'}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -294,6 +399,20 @@ export function CommunityFeed({ currentUsername }: CommunityFeedProps) {
                 layout
               >
                 <Card className="p-6 border-border bg-card/50 backdrop-blur-sm hover:border-primary/30 transition-all duration-300">
+                  {filter === 'recommended' && recommendationReason[post.id] && (
+                    <div className="mb-4 p-3 rounded-lg bg-primary/10 border border-primary/30">
+                      <div className="flex items-start gap-2">
+                        <Robot size={20} className="text-primary flex-shrink-0 mt-0.5" weight="duotone" />
+                        <div>
+                          <div className="text-xs font-semibold text-primary mb-1 flex items-center gap-2">
+                            <Sparkle size={14} weight="fill" />
+                            AI RECOMMENDATION
+                          </div>
+                          <p className="text-sm text-foreground/90">{recommendationReason[post.id]}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-start gap-4">
                     <Avatar className="w-12 h-12 border-2 border-primary/30">
                       <img src={post.userAvatar} alt={post.username} />
