@@ -1,3 +1,4 @@
+/// <reference types="../vite-end" />
 import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -6,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useKV } from '@github/spark/hooks'
-import { spark } from '@github/spark'
 import { 
   ChatsCircle, 
   Trophy, 
@@ -119,7 +119,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
       : 'No previous messages.'
 
-    const prompt = `You are ${bot.name}, a ${bot.role}. Your personality is ${bot.personality}.
+    const promptText = `You are ${bot.name}, a ${bot.role}. Your personality is ${bot.personality}.
     
     Topic: ${topic}
     Current Round: ${round + 1}
@@ -130,8 +130,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
 
     try {
-      // Using spark.llm to generate response
-      const response = await spark.llm(prompt, { model: 'gpt-4o-mini' })
+      const response = await window.spark.llm(promptText, 'gpt-4o-mini', false)
       return response || `As ${bot.role}, I believe this topic requires careful consideration.`
     } catch (error) {
       console.error('Error generating bot response:', error)
