@@ -21,6 +21,7 @@ import { DeviceIntegration } from '@/components/DeviceIntegration'
 import { SpO2Monitor } from '@/components/SpO2Monitor'
 import { RespiratoryRateMonitor } from '@/components/RespiratoryRateMonitor'
 import { ECGMonitor } from '@/components/ECGMonitor'
+import { StressLevelMonitor } from '@/components/StressLevelMonitor'
 
 interface BiometricsDashboardProps {
   augmentations: Augmentation[]
@@ -577,6 +578,7 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
           <TabsTrigger value="ecg">ECG/EKG</TabsTrigger>
           <TabsTrigger value="spo2">Blood Oxygen</TabsTrigger>
           <TabsTrigger value="respiration">Respiration</TabsTrigger>
+          <TabsTrigger value="stress">Stress & Cortisol</TabsTrigger>
           <TabsTrigger value="sleep">Sleep Quality</TabsTrigger>
           <TabsTrigger value="readings">Readings</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
@@ -603,6 +605,10 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
 
         <TabsContent value="respiration" className="space-y-4">
           <RespiratoryRateMonitor />
+        </TabsContent>
+
+        <TabsContent value="stress" className="space-y-4">
+          <StressLevelMonitor />
         </TabsContent>
 
         <TabsContent value="sleep" className="space-y-4">
