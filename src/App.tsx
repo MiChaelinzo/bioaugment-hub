@@ -32,7 +32,7 @@ import { QuickActionsMenu } from '@/components/QuickActionsMenu'
 import { ShareCard } from '@/components/ShareCard'
 import { CommunityFeed } from '@/components/CommunityFeed'
 import { BiometricsDashboard } from '@/components/BiometricsDashboard'
-import { AIDebateMode } from '@/components/AIDebateMode'
+import { AIDebateTab } from '@/components/AIDebateTab'
 import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, Target, Download, CalendarBlank, Gear, SignOut, User as UserIcon, ShieldWarning, CubeFocus, ChartBar, Users, Heartbeat, UsersThree } from '@phosphor-icons/react'
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
@@ -187,7 +187,6 @@ function MainApp({
   const [showVRVisualization, setShowVRVisualization] = useState(false)
   const [showShareCard, setShowShareCard] = useState(false)
   const [augmentationToShare, setAugmentationToShare] = useState<Augmentation | null>(null)
-  const [showAIDebate, setShowAIDebate] = useState(false)
   
   const [wallet] = useKV<WalletData>('cyber-wallet', {
     balance: 150000,
@@ -934,7 +933,7 @@ function MainApp({
               </div>
               <div className="flex gap-3 items-center">
                 <Button
-                  onClick={() => setShowAIDebate(true)}
+                  onClick={() => setActiveTab('ai-debate')}
                   variant="outline"
                   className="border-primary/50 hover:bg-primary/10 hover:border-primary glow-effect"
                 >
@@ -1012,6 +1011,10 @@ function MainApp({
                 <ChatCircle size={18} className="mr-2" />
                 Dashboard
               </TabsTrigger>
+              <TabsTrigger value="ai-debate" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <UsersThree size={18} className="mr-2" />
+                AI Debate
+              </TabsTrigger>
               <TabsTrigger value="conflicts" className="data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">
                 <ShieldWarning size={18} className="mr-2" />
                 Conflicts
@@ -1063,6 +1066,10 @@ function MainApp({
                 Archived
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="ai-debate" className="h-[calc(100vh-20rem)]">
+              <AIDebateTab augmentations={augmentations || []} />
+            </TabsContent>
 
             <TabsContent value="dashboard" className="space-y-6">
               <div>
@@ -1542,12 +1549,6 @@ function MainApp({
         />
       )}
 
-      <AIDebateMode
-        isOpen={showAIDebate}
-        onClose={() => setShowAIDebate(false)}
-        augmentations={augmentations || []}
-      />
-
       <QuickActionsMenu
         onAddAugmentation={() => setShowAddDialog(true)}
         onViewAnalytics={() => setActiveTab('analytics')}
@@ -1556,7 +1557,7 @@ function MainApp({
         onViewSchedule={() => setActiveTab('schedule')}
         onExport={() => setActiveTab('export')}
         onAIChat={() => {}}
-        onAIDebate={() => setShowAIDebate(true)}
+        onAIDebate={() => setActiveTab('ai-debate')}
       />
 
       <Toaster position="bottom-right" theme="dark" />
