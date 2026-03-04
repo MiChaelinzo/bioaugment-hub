@@ -744,7 +744,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[98vw] w-[98vw] h-[95vh] bg-card border-primary/30 flex flex-col p-0 overflow-hidden">
+      <DialogContent className="max-w-[98vw] w-[98vw] h-[98vh] bg-card border-primary/30 flex flex-col p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-border shrink-0">
           <DialogTitle className="text-3xl flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -797,9 +797,9 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
             </TabsList>
           </div>
 
-          <TabsContent value="debate" className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden mt-0 min-h-0">
-            <div className="w-80 space-y-4 flex flex-col py-4 shrink-0">
-              <Card className="p-4 bg-secondary/30 border-border max-h-[40%] overflow-y-auto">
+          <TabsContent value="debate" className="flex-1 flex gap-6 px-6 pb-6 overflow-hidden mt-0 min-h-0">
+            <div className="w-96 space-y-4 flex flex-col py-4 shrink-0">
+              <Card className="p-4 bg-secondary/30 border-border max-h-[45vh] overflow-y-auto">
                 <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2 sticky top-0 bg-secondary/30 pb-2">
                   <Robot size={18} weight="duotone" />
                   AI Experts
