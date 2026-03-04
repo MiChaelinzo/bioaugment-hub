@@ -1,38 +1,21 @@
-import { useState, useEffect, useRef } from 'react'
-import { useKV } from '@github/spark/hooks'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
-import { 
-  UsersThree, 
-  PaperPlaneTilt, 
-  Brain, 
-  Flask, 
-  ShieldChevron,
-  Sparkle,
-  Robot,
-  ChatsCircle,
-  Pause,
-  Play,
-  ArrowsClockwise,
-  ThumbsUp,
-  Trophy,
-  Crown,
+import { useState, useEffect, useRef } from '
+import { Button } from '@/components/ui/bu
+
+import { Textarea } from '@/
+import { Tabs, TabsContent, Tab
+i
+
+export function AIDebateTab({ augmentations }: AIDebateTabProps) {
+  return (
+    <div className="h-full flex flex-col">
+      <AIDebateMode 
+        isOpen={true} 
+        onClose={() => {}} 
+        augmentations={augmentations}
   Gear,
-  Lightbulb,
-  ChatCenteredDots,
-  SpeakerHigh,
-  SpeakerSlash,
-  SpeakerSimpleHigh,
-  Microphone,
+  ChatCent
+  S
+ 
   MicrophoneSlash,
   User
 } from '@phosphor-icons/react'
