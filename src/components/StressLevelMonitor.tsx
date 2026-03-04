@@ -7,7 +7,9 @@ import { Progress } from '@/components/ui/progress'
 import { Slider } from '@/components/ui/slider'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Brain, Lightning, Drop, TrendUp, TrendDown, Minus, Moon, Sun, Coffee, Heart, Sparkle, Play, Pause } from '@phosphor-icons/react'
+import { Switch } from '@/components/ui/switch'
+import { Input } from '@/components/ui/input'
+import { Brain, Lightning, Drop, TrendUp, TrendDown, Minus, Moon, Sun, Coffee, Heart, Sparkle, Play, Pause, Bell, BellSlash, Warning } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -41,6 +43,25 @@ interface StressSession {
   notes?: string
 }
 
+interface StressAlert {
+  id: string
+  timestamp: string
+  cortisolLevel: number
+  threshold: number
+  severity: 'elevated' | 'high' | 'critical'
+  message: string
+  acknowledged: boolean
+}
+
+interface AlertSettings {
+  enabled: boolean
+  elevatedThreshold: number
+  highThreshold: number
+  criticalThreshold: number
+  soundEnabled: boolean
+  persistentNotifications: boolean
+}
+
 const CORTISOL_RANGES = {
   optimal: { min: 6, max: 23, label: 'Optimal', color: 'text-accent' },
   elevated: { min: 23, max: 40, label: 'Elevated', color: 'text-yellow-500' },
@@ -60,13 +81,24 @@ const STRESS_FACTORS = [
 export function StressLevelMonitor() {
   const [cortisolReadings, setCortisolReadings] = useKV<CortisolReading[]>('cortisol-readings', [])
   const [stressSessions, setStressSessions] = useKV<StressSession[]>('stress-sessions', [])
+  const [stressAlerts, setStressAlerts] = useKV<StressAlert[]>('stress-alerts', [])
+  const [alertSettings, setAlertSettings] = useKV<AlertSettings>('alert-settings', {
+    enabled: true,
+    elevatedThreshold: 23,
+    highThreshold: 40,
+    criticalThreshold: 60,
+    soundEnabled: true,
+    persistentNotifications: true,
+  })
   const [isMonitoring, setIsMonitoring] = useState(false)
   const [currentCortisol, setCurrentCortisol] = useState(15)
   const [currentStressScore, setCurrentStressScore] = useState(30)
   const [selectedFactors, setSelectedFactors] = useState<string[]>([])
   const [sessionNotes, setSessionNotes] = useState('')
   const [activeSession, setActiveSession] = useState<StressSession | null>(null)
+  const [showAlertSettings, setShowAlertSettings] = useState(false)
   const sessionStartRef = useRef<number>(0)
+  const lastAlertLevelRef = useRef<string>('')
 
   const getCortisolRange = (level: number) => {
     if (level <= CORTISOL_RANGES.optimal.max) return CORTISOL_RANGES.optimal
@@ -101,6 +133,90 @@ export function StressLevelMonitor() {
       (newLevel / 100) * 100 + selectedFactors.length * 5
     ))
     setCurrentStressScore(newStressScore)
+
+    if (alertSettings?.enabled) {
+      checkAndTriggerAlerts(newLevel)
+    }
+  }
+
+  const checkAndTriggerAlerts = (cortisolLevel: number) => {
+    if (!alertSettings) return
+
+    let severity: 'elevated' | 'high' | 'critical' | null = null
+    let threshold = 0
+    let message = ''
+    let alertKey = ''
+
+    if (cortisolLevel >= alertSettings.criticalThreshold) {
+      severity = 'critical'
+      threshold = alertSettings.criticalThreshold
+      message = `⚠️ CRITICAL: Cortisol at ${cortisolLevel.toFixed(1)} μg/dL! Immediate stress reduction needed.`
+      alertKey = 'critical'
+    } else if (cortisolLevel >= alertSettings.highThreshold) {
+      severity = 'high'
+      threshold = alertSettings.highThreshold
+      message = `⚠️ HIGH: Cortisol level is ${cortisolLevel.toFixed(1)} μg/dL. Take action to reduce stress.`
+      alertKey = 'high'
+    } else if (cortisolLevel >= alertSettings.elevatedThreshold) {
+      severity = 'elevated'
+      threshold = alertSettings.elevatedThreshold
+      message = `⚡ ELEVATED: Cortisol at ${cortisolLevel.toFixed(1)} μg/dL. Consider stress management techniques.`
+      alertKey = 'elevated'
+    }
+
+    if (severity && alertKey !== lastAlertLevelRef.current) {
+      lastAlertLevelRef.current = alertKey
+
+      const alert: StressAlert = {
+        id: Date.now().toString(),
+        timestamp: new Date().toISOString(),
+        cortisolLevel,
+        threshold,
+        severity,
+        message,
+        acknowledged: false,
+      }
+
+      setStressAlerts(current => [...(current || []), alert])
+
+      if (severity === 'critical') {
+        toast.error(message, {
+          duration: alertSettings.persistentNotifications ? Infinity : 10000,
+          description: 'Deep breathing, meditation, or take a break immediately.',
+        })
+        if (alertSettings.soundEnabled && typeof window !== 'undefined') {
+          try {
+            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+            oscillator.frequency.value = 800
+            oscillator.type = 'sine'
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime)
+            oscillator.start()
+            oscillator.stop(audioContext.currentTime + 0.2)
+          } catch (e) {
+            console.log('Audio not available')
+          }
+        }
+      } else if (severity === 'high') {
+        toast.warning(message, {
+          duration: alertSettings.persistentNotifications ? 30000 : 8000,
+          description: 'Try stress reduction techniques or take a break.',
+        })
+      } else if (severity === 'elevated') {
+        toast.info(message, {
+          duration: 6000,
+          description: 'Monitor your stress levels and practice relaxation.',
+        })
+      }
+    } else if (!severity && lastAlertLevelRef.current) {
+      lastAlertLevelRef.current = ''
+      toast.success(`✓ Cortisol returned to optimal range (${cortisolLevel.toFixed(1)} μg/dL)`, {
+        duration: 5000,
+      })
+    }
   }
 
   useEffect(() => {
@@ -248,6 +364,23 @@ export function StressLevelMonitor() {
 
   const TrendIcon = trend === 'up' ? TrendUp : trend === 'down' ? TrendDown : Minus
 
+  const unacknowledgedAlerts = (stressAlerts || []).filter(a => !a.acknowledged).slice(-5)
+
+  const acknowledgeAlert = (alertId: string) => {
+    setStressAlerts(current =>
+      (current || []).map(a =>
+        a.id === alertId ? { ...a, acknowledged: true } : a
+      )
+    )
+  }
+
+  const clearAllAlerts = () => {
+    setStressAlerts(current =>
+      (current || []).map(a => ({ ...a, acknowledged: true }))
+    )
+    toast.success('All alerts cleared')
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -266,6 +399,21 @@ export function StressLevelMonitor() {
               Generate Sample Data
             </Button>
           )}
+          <Button
+            onClick={() => setShowAlertSettings(!showAlertSettings)}
+            variant="outline"
+            className={cn(
+              "border-primary/50 hover:bg-primary/10",
+              alertSettings?.enabled && "bg-primary/10"
+            )}
+          >
+            {alertSettings?.enabled ? (
+              <Bell size={18} weight="fill" className="mr-2 text-primary" />
+            ) : (
+              <BellSlash size={18} className="mr-2" />
+            )}
+            Alert Settings
+          </Button>
           <Button
             onClick={isMonitoring ? stopMonitoring : startMonitoring}
             className={cn(
@@ -287,6 +435,210 @@ export function StressLevelMonitor() {
           </Button>
         </div>
       </div>
+
+      {showAlertSettings && alertSettings && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+        >
+          <Card className="border-primary/30 bg-card/80 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell size={24} className="text-primary" weight="duotone" />
+                Alert Settings
+              </CardTitle>
+              <CardDescription>Configure stress alert thresholds and notifications</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label className="text-base">Enable Alerts</Label>
+                  <p className="text-sm text-muted-foreground">Receive notifications when thresholds are exceeded</p>
+                </div>
+                <Switch
+                  checked={alertSettings.enabled}
+                  onCheckedChange={(checked) =>
+                    setAlertSettings(current => ({ ...current!, enabled: checked }))
+                  }
+                />
+              </div>
+
+              {alertSettings.enabled && (
+                <>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label>Elevated Threshold</Label>
+                        <Badge variant="outline" className="border-yellow-500 text-yellow-500">
+                          {alertSettings.elevatedThreshold} μg/dL
+                        </Badge>
+                      </div>
+                      <Input
+                        type="number"
+                        min="10"
+                        max="100"
+                        value={alertSettings.elevatedThreshold}
+                        onChange={(e) =>
+                          setAlertSettings(current => ({
+                            ...current!,
+                            elevatedThreshold: parseFloat(e.target.value) || 23
+                          }))
+                        }
+                        className="bg-background"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label>High Threshold</Label>
+                        <Badge variant="outline" className="border-orange-500 text-orange-500">
+                          {alertSettings.highThreshold} μg/dL
+                        </Badge>
+                      </div>
+                      <Input
+                        type="number"
+                        min="10"
+                        max="100"
+                        value={alertSettings.highThreshold}
+                        onChange={(e) =>
+                          setAlertSettings(current => ({
+                            ...current!,
+                            highThreshold: parseFloat(e.target.value) || 40
+                          }))
+                        }
+                        className="bg-background"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label>Critical Threshold</Label>
+                        <Badge variant="outline" className="border-destructive text-destructive">
+                          {alertSettings.criticalThreshold} μg/dL
+                        </Badge>
+                      </div>
+                      <Input
+                        type="number"
+                        min="10"
+                        max="100"
+                        value={alertSettings.criticalThreshold}
+                        onChange={(e) =>
+                          setAlertSettings(current => ({
+                            ...current!,
+                            criticalThreshold: parseFloat(e.target.value) || 60
+                          }))
+                        }
+                        className="bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-base">Sound Alerts</Label>
+                      <p className="text-sm text-muted-foreground">Play sound for critical alerts</p>
+                    </div>
+                    <Switch
+                      checked={alertSettings.soundEnabled}
+                      onCheckedChange={(checked) =>
+                        setAlertSettings(current => ({ ...current!, soundEnabled: checked }))
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-base">Persistent Notifications</Label>
+                      <p className="text-sm text-muted-foreground">Keep critical alerts visible until acknowledged</p>
+                    </div>
+                    <Switch
+                      checked={alertSettings.persistentNotifications}
+                      onCheckedChange={(checked) =>
+                        setAlertSettings(current => ({ ...current!, persistentNotifications: checked }))
+                      }
+                    />
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {unacknowledgedAlerts.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <Card className="border-destructive/50 bg-destructive/5 backdrop-blur-xl">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Warning size={24} className="text-destructive" weight="fill" />
+                  <CardTitle className="text-destructive">Active Stress Alerts</CardTitle>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={clearAllAlerts}
+                  className="border-destructive/30 hover:bg-destructive/10"
+                >
+                  Clear All
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <AnimatePresence>
+                {unacknowledgedAlerts.map((alert, idx) => (
+                  <motion.div
+                    key={alert.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 20 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className={cn(
+                      "p-4 rounded-lg border flex items-start justify-between gap-3",
+                      alert.severity === 'critical' && "bg-destructive/10 border-destructive/30",
+                      alert.severity === 'high' && "bg-orange-500/10 border-orange-500/30",
+                      alert.severity === 'elevated' && "bg-yellow-500/10 border-yellow-500/30"
+                    )}
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge className={cn(
+                          alert.severity === 'critical' && 'bg-destructive',
+                          alert.severity === 'high' && 'bg-orange-500',
+                          alert.severity === 'elevated' && 'bg-yellow-500'
+                        )}>
+                          {alert.severity.toUpperCase()}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(alert.timestamp).toLocaleTimeString()}
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium text-foreground mb-1">
+                        {alert.message}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Threshold: {alert.threshold} μg/dL exceeded
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => acknowledgeAlert(alert.id)}
+                      className="shrink-0"
+                    >
+                      Acknowledge
+                    </Button>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 border-border bg-card/50 backdrop-blur-xl">
@@ -561,6 +913,60 @@ export function StressLevelMonitor() {
                     </div>
                   )
                 })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {(stressAlerts || []).filter(a => a.acknowledged).length > 0 && (
+        <Card className="border-border bg-card/50 backdrop-blur-xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell size={24} className="text-primary" weight="duotone" />
+              Alert History
+            </CardTitle>
+            <CardDescription>Previously acknowledged stress alerts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
+              {(stressAlerts || [])
+                .filter(a => a.acknowledged)
+                .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                .slice(0, 20)
+                .map((alert, idx) => (
+                  <motion.div
+                    key={alert.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: idx * 0.02 }}
+                    className={cn(
+                      "p-3 rounded-lg border text-sm",
+                      alert.severity === 'critical' && "bg-destructive/5 border-destructive/20",
+                      alert.severity === 'high' && "bg-orange-500/5 border-orange-500/20",
+                      alert.severity === 'elevated' && "bg-yellow-500/5 border-yellow-500/20"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "text-xs",
+                          alert.severity === 'critical' && 'border-destructive text-destructive',
+                          alert.severity === 'high' && 'border-orange-500 text-orange-500',
+                          alert.severity === 'elevated' && 'border-yellow-500 text-yellow-500'
+                        )}
+                      >
+                        {alert.severity}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(alert.timestamp).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-foreground/80 text-xs mb-1">
+                      Cortisol: {alert.cortisolLevel.toFixed(1)} μg/dL (Threshold: {alert.threshold})
+                    </p>
+                  </motion.div>
+                ))}
             </div>
           </CardContent>
         </Card>
