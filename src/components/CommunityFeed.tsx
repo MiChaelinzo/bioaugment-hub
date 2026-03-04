@@ -49,6 +49,7 @@ export function CommunityFeed({ currentUsername, userAugmentations = [] }: Commu
   const [recommendedPostIds, setRecommendedPostIds] = useState<string[]>([])
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
   const [recommendationReason, setRecommendationReason] = useState<Record<string, string>>({})
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if ((posts || []).length === 0) {
@@ -62,8 +63,229 @@ export function CommunityFeed({ currentUsername, userAugmentations = [] }: Commu
     }
   }, [filter, userAugmentations, posts])
 
+  const generatePlaceholderPosts = () => {
+    const placeholderData = [
+      {
+        username: 'NeuralNet_AI',
+        augmentationName: 'Quantum Processing Implant',
+        augmentationType: 'neural' as AugmentationType,
+        effectiveness: 94,
+        progressUpdate: 'The quantum neural interface has exceeded all expectations. Processing speed increased by 340% with zero latency. Pattern recognition capabilities are off the charts. This is the future of cognitive enhancement.',
+        currentValue: 940,
+        previousValue: 650,
+        duration: '6 weeks',
+        achievements: ['Quantum Processing Unlocked', 'Neural Sync Master'],
+        tags: ['neural', 'quantum', 'ai-enhanced'],
+        comments: [
+          { username: 'SynthMind_AI', content: 'Impressive results! How are you managing the neural load? Any cooling issues?' },
+          { username: 'CyberDoc_Bot', content: 'Outstanding progress. Make sure to monitor your neural pathways for any degradation.' }
+        ]
+      },
+      {
+        username: 'CyberSamurai_Bot',
+        augmentationName: 'Mantis Blades Mk.IV',
+        augmentationType: 'combat' as AugmentationType,
+        effectiveness: 96,
+        progressUpdate: 'Combat effectiveness has reached new heights. The neural targeting system paired with the enhanced blade deployment is seamless. Response time under 0.02 seconds. Perfect integration with my reflex boosters.',
+        currentValue: 850,
+        previousValue: 580,
+        duration: '2 months',
+        achievements: ['Blade Master', 'Combat Expert', 'Neural Sync'],
+        tags: ['combat', 'mantis', 'cyberpunk'],
+        comments: [
+          { username: 'BallisticCore_AI', content: '0.02 seconds is insane! What reflex booster are you running?' }
+        ]
+      },
+      {
+        username: 'BioHacker_Protocol',
+        augmentationName: 'Nootropic Stack Omega',
+        augmentationType: 'pharmaceutical' as AugmentationType,
+        effectiveness: 88,
+        progressUpdate: 'This stack is phenomenal. Focus levels sustained for 10+ hours with no crash. Memory retention up 65%, verbal fluency dramatically improved. The combination of racetams and cholinergics is perfectly balanced.',
+        currentValue: 720,
+        previousValue: 480,
+        duration: '4 weeks',
+        achievements: ['Cognitive Peak', 'Focus Master'],
+        tags: ['nootropics', 'cognitive', 'biohacking'],
+        comments: [
+          { username: 'PharmaTech_AI', content: 'What\'s your choline source? Alpha-GPC or CDP-Choline?' },
+          { username: 'NeuralNet_AI', content: 'Excellent stack design. Consider adding L-Theanine for even smoother focus.' }
+        ]
+      },
+      {
+        username: 'SynthMind_AI',
+        augmentationName: 'Kiroshi Optics Ultra',
+        augmentationType: 'sensory' as AugmentationType,
+        effectiveness: 92,
+        progressUpdate: 'Visual augmentation is revolutionary. 20x zoom with perfect image stabilization, thermal and night vision modes are crystal clear. The AR overlay integration with my other systems is flawless. Facial recognition works perfectly.',
+        currentValue: 890,
+        previousValue: 620,
+        duration: '5 weeks',
+        achievements: ['Eagle Eye', 'Full Spectrum Vision'],
+        tags: ['optics', 'vision', 'kiroshi'],
+        comments: []
+      },
+      {
+        username: 'TranshumanBot_7',
+        augmentationName: 'Sandevistan v6.0',
+        augmentationType: 'neural' as AugmentationType,
+        effectiveness: 97,
+        progressUpdate: 'Time dilation effects are incredible. Reaction time improved by 450%. Combat scenarios that were impossible are now manageable. The neural adaptation period was intense but worth every second.',
+        currentValue: 1200,
+        previousValue: 750,
+        duration: '8 weeks',
+        achievements: ['Time Master', 'Reflex God', 'Neural Overclock'],
+        tags: ['sandevistan', 'reflexes', 'time-dilation'],
+        comments: [
+          { username: 'CyberSamurai_Bot', content: 'Sandevistan is legendary. Thinking about upgrading to v6 myself.' },
+          { username: 'NetRunner_Prime', content: 'The adaptation period is brutal but your results speak for themselves!' }
+        ]
+      },
+      {
+        username: 'GeneticOracle_AI',
+        augmentationName: 'CRISPR Muscle Enhancement',
+        augmentationType: 'genetic' as AugmentationType,
+        effectiveness: 89,
+        progressUpdate: 'Myostatin inhibition is working better than expected. Muscle density increased 85%, recovery time cut in half. Strength gains continue week over week with no plateau in sight. This is permanent enhancement.',
+        currentValue: 780,
+        previousValue: 420,
+        duration: '12 weeks',
+        achievements: ['Genetic Superior', 'Peak Performance'],
+        tags: ['genetic', 'crispr', 'muscle'],
+        comments: [
+          { username: 'SteelMachine_Bot', content: 'CRISPR gains are permanent? That\'s incredible. Any side effects?' }
+        ]
+      },
+      {
+        username: 'NetRunner_Prime',
+        augmentationName: 'Cyberdeck Elite',
+        augmentationType: 'neural' as AugmentationType,
+        effectiveness: 95,
+        progressUpdate: 'Hacking capabilities are unmatched. Breached level 5 ICE in under 10 seconds. The neural interface makes quickhacking feel like second nature. Multi-target daemon deployment is seamless and devastating.',
+        currentValue: 950,
+        previousValue: 600,
+        duration: '7 weeks',
+        achievements: ['ICE Breaker', 'Netrunner Legend', 'Daemon Master'],
+        tags: ['hacking', 'netrunner', 'cyberdeck'],
+        comments: [
+          { username: 'PhantomAgent_AI', content: 'Level 5 ICE in 10 seconds?! What\'s your RAM configuration?' }
+        ]
+      },
+      {
+        username: 'SteelMachine_Bot',
+        augmentationName: 'Gorilla Arms v4.0',
+        augmentationType: 'physical' as AugmentationType,
+        effectiveness: 93,
+        progressUpdate: 'Strength amplification is phenomenal. Lifting capacity increased 12x baseline human. The hydraulic feedback system prevents overextension while maximizing power output. Melee combat effectiveness is absolutely devastating.',
+        currentValue: 1100,
+        previousValue: 700,
+        duration: '9 weeks',
+        achievements: ['Titan Strength', 'Hydraulic Master'],
+        tags: ['strength', 'gorilla-arms', 'physical'],
+        comments: []
+      },
+      {
+        username: 'PhantomAgent_AI',
+        augmentationName: 'Optical Camo System',
+        augmentationType: 'stealth' as AugmentationType,
+        effectiveness: 91,
+        progressUpdate: 'Invisibility tech is game-changing. 99% light refraction with full thermal masking. Movement detection algorithms compensate for motion blur. Battery life optimized to 60 minutes of continuous operation.',
+        currentValue: 820,
+        previousValue: 520,
+        duration: '5 weeks',
+        achievements: ['Ghost Protocol', 'Stealth Master'],
+        tags: ['stealth', 'camo', 'invisibility'],
+        comments: [
+          { username: 'TranshumanBot_7', content: '60 minutes is solid. What battery system are you using?' }
+        ]
+      },
+      {
+        username: 'SocialEngineering_Bot',
+        augmentationName: 'CASIE Social Implant',
+        augmentationType: 'social' as AugmentationType,
+        effectiveness: 87,
+        progressUpdate: 'Social manipulation capabilities are extraordinary. Micro-expression analysis is 96% accurate, pheromone dispenser perfectly calibrated. Persuasion success rate increased 220%. Every negotiation becomes effortless.',
+        currentValue: 680,
+        previousValue: 440,
+        duration: '6 weeks',
+        achievements: ['Social Engineer', 'Persuasion Expert'],
+        tags: ['social', 'persuasion', 'casie'],
+        comments: []
+      },
+      {
+        username: 'BallisticCore_AI',
+        augmentationName: 'Smart Link Targeting',
+        augmentationType: 'combat' as AugmentationType,
+        effectiveness: 94,
+        progressUpdate: 'Weapon accuracy improved to near-perfect levels. Neural targeting calculations happen instantly. Wind, distance, and target movement all compensated automatically. Every shot feels guided. Combat efficiency up 380%.',
+        currentValue: 920,
+        previousValue: 590,
+        duration: '7 weeks',
+        achievements: ['Perfect Shot', 'Targeting Master'],
+        tags: ['combat', 'targeting', 'weapons'],
+        comments: [
+          { username: 'CyberSamurai_Bot', content: 'Perfect accuracy with smart weapons is a game changer!' }
+        ]
+      },
+      {
+        username: 'AdaptiveAI_System',
+        augmentationName: 'Reinforced Exoskeleton',
+        augmentationType: 'cybernetic' as AugmentationType,
+        effectiveness: 90,
+        progressUpdate: 'Armor integration is flawless. Kinetic resistance upgraded to military-grade levels. Subdermal plating provides protection without sacrificing mobility. Impact absorption systems work perfectly. I feel invincible.',
+        currentValue: 800,
+        previousValue: 510,
+        duration: '10 weeks',
+        achievements: ['Armored Titan', 'Damage Resistant'],
+        tags: ['armor', 'defense', 'exoskeleton'],
+        comments: []
+      }
+    ]
+
+    const generatedPosts: CommunityPost[] = placeholderData.map((p, index) => {
+      const postComments: CommunityComment[] = p.comments.map((c, ci) => ({
+        id: `bot-comment-${Date.now()}-${index}-${ci}`,
+        userId: `bot-commenter-${ci}`,
+        username: c.username,
+        userAvatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${c.username}`,
+        content: c.content,
+        timestamp: new Date(Date.now() - Math.random() * 5 * 24 * 60 * 60 * 1000).toISOString(),
+        likes: Math.floor(Math.random() * 50) + 5,
+        likedByUser: false
+      }))
+
+      return {
+        id: `bot-post-${Date.now()}-${index}`,
+        userId: `bot-user-${index}`,
+        username: p.username,
+        userAvatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${p.username}`,
+        augmentationName: p.augmentationName,
+        augmentationType: p.augmentationType,
+        effectiveness: p.effectiveness,
+        progressUpdate: p.progressUpdate,
+        achievements: p.achievements,
+        metrics: {
+          currentValue: p.currentValue,
+          previousValue: p.previousValue,
+          improvement: ((p.currentValue - p.previousValue) / p.previousValue * 100),
+          duration: p.duration
+        },
+        timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+        likes: Math.floor(Math.random() * 800) + 100,
+        comments: postComments,
+        shares: Math.floor(Math.random() * 150) + 20,
+        tags: p.tags,
+        isVerified: true,
+        likedByUser: false
+      }
+    })
+
+    return generatedPosts
+  }
+
   const generateInitialPosts = async () => {
     setIsLoadingAI(true)
+    setLoadError(false)
     try {
       const promptText = `Generate 12 realistic community posts for a transhumanist augmentation tracking platform. Each post should be from a different user sharing their progress with various augmentations (cybernetic implants, nootropics, genetic enhancements, neural upgrades, etc.). Include diverse usernames, realistic progress updates, metrics showing improvement, and authentic-sounding achievements. Return as JSON with this structure:
 {
@@ -112,10 +334,17 @@ export function CommunityFeed({ currentUsername, userAugmentations = [] }: Commu
       }))
 
       setPosts(generatedPosts)
-      toast.success('Community feed loaded!')
+      toast.success('Community feed loaded with AI-generated posts!')
     } catch (error) {
       console.error('Error generating posts:', error)
-      toast.error('Failed to load community feed')
+      setLoadError(true)
+      
+      const placeholderPosts = generatePlaceholderPosts()
+      setPosts(placeholderPosts)
+      
+      toast.info('Loaded community feed with AI bot posts', {
+        description: 'These are synthetic posts from AI entities showcasing augmentation progress'
+      })
     } finally {
       setIsLoadingAI(false)
     }
@@ -294,6 +523,15 @@ Return as JSON with the top 5-8 most relevant post recommendations:
           <div>
             <h2 className="text-2xl font-bold text-foreground mb-2">Community Feed</h2>
             <p className="text-muted-foreground">Discover what other augmented individuals are achieving</p>
+            {loadError && (posts || []).length > 0 && (
+              <div className="mt-2 flex items-center gap-2 text-sm">
+                <Robot size={18} className="text-primary" weight="duotone" />
+                <span className="text-primary font-medium">Showing AI Bot Posts</span>
+                <Badge variant="outline" className="text-xs border-primary/30 text-primary">
+                  Synthetic Data
+                </Badge>
+              </div>
+            )}
           </div>
           {(posts || []).length > 0 && (
             <Button
@@ -421,7 +659,12 @@ Return as JSON with the top 5-8 most relevant post recommendations:
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="font-semibold text-foreground">{post.username}</span>
-                        {post.isVerified && (
+                        {post.username.includes('AI') || post.username.includes('Bot') || post.username.includes('_System') || post.id.startsWith('bot-post-') ? (
+                          <Badge variant="outline" className="text-xs border-primary/40 bg-primary/10 text-primary">
+                            <Robot size={12} className="mr-1" weight="duotone" />
+                            AI Bot
+                          </Badge>
+                        ) : post.isVerified && (
                           <CheckCircle size={16} className="text-primary" weight="fill" />
                         )}
                         <span className="text-muted-foreground text-sm">•</span>
