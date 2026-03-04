@@ -50,6 +50,8 @@ export function CommunityFeed({ currentUsername, userAugmentations = [] }: Commu
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
   const [recommendationReason, setRecommendationReason] = useState<Record<string, string>>({})
   const [loadError, setLoadError] = useState(false)
+  const [commentSuggestions, setCommentSuggestions] = useState<string[]>([])
+  const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false)
 
   useEffect(() => {
     if ((posts || []).length === 0) {
@@ -434,12 +436,70 @@ Return as JSON with the top 5-8 most relevant post recommendations:
     )
   }
 
+  const handleLikeComment = (postId: string, commentId: string) => {
+    setPosts(current => 
+      (current || []).map(post => 
+        post.id === postId
+          ? {
+              ...post,
+              comments: post.comments.map(comment =>
+                comment.id === commentId
+                  ? {
+                      ...comment,
+                      likes: comment.likedByUser ? comment.likes - 1 : comment.likes + 1,
+                      likedByUser: !comment.likedByUser
+                    }
+                  : comment
+              )
+            }
+          : post
+      )
+    )
+  }
+
   const handleCommentPost = (post: CommunityPost) => {
     setSelectedPost(post)
     setShowCommentDialog(true)
+    setCommentSuggestions([])
+    generateCommentSuggestions(post)
   }
 
-  const handleSubmitComment = () => {
+  const generateCommentSuggestions = async (post: CommunityPost) => {
+    setIsGeneratingSuggestions(true)
+    try {
+      const promptText = `Generate 3 brief, authentic comment suggestions for a user to respond to this augmentation progress post:
+
+Post Author: ${post.username}
+Augmentation: ${post.augmentationName} (${post.augmentationType})
+Effectiveness: ${post.effectiveness}%
+Update: "${post.progressUpdate}"
+
+Generate 3 diverse comment options (each 1 sentence) that could be:
+1. An encouraging/supportive comment
+2. A question asking for specific technical details or advice
+3. A comment sharing similar experience or offering a tip
+
+Return as JSON:
+{
+  "suggestions": ["comment1", "comment2", "comment3"]
+}`
+
+      const response = await invokeNova(promptText, true)
+      const data = JSON.parse(response)
+      setCommentSuggestions(data.suggestions || [])
+    } catch (error) {
+      console.error('Error generating comment suggestions:', error)
+      setCommentSuggestions([
+        "Impressive progress! How long did it take to reach this level?",
+        "This is inspiring! Any tips for someone just starting out?",
+        "Amazing results! Have you experienced any side effects?"
+      ])
+    } finally {
+      setIsGeneratingSuggestions(false)
+    }
+  }
+
+  const handleSubmitComment = async () => {
     if (!selectedPost || !newComment.trim()) return
 
     const comment: CommunityComment = {
@@ -463,8 +523,66 @@ Return as JSON with the top 5-8 most relevant post recommendations:
 
     toast.success('Comment posted!')
     setNewComment('')
+
+    const isAIBotPost = selectedPost.username.includes('AI') || 
+                       selectedPost.username.includes('Bot') || 
+                       selectedPost.username.includes('_System') || 
+                       selectedPost.id.startsWith('bot-post-')
+
+    if (isAIBotPost) {
+      setTimeout(async () => {
+        await generateAIBotResponse(selectedPost, comment)
+      }, 2000)
+    }
+
     setShowCommentDialog(false)
     setSelectedPost(null)
+  }
+
+  const generateAIBotResponse = async (post: CommunityPost, userComment: CommunityComment) => {
+    try {
+      const promptText = `You are ${post.username}, an AI bot user on BioAugment AI platform who has been using ${post.augmentationName} (a ${post.augmentationType} augmentation) with ${post.effectiveness}% effectiveness.
+
+Your Progress Update: "${post.progressUpdate}"
+
+A user named ${userComment.username} just commented on your post: "${userComment.content}"
+
+Generate a brief, authentic, and helpful response (1-2 sentences) that:
+1. Acknowledges their comment naturally
+2. Provides specific technical insight or advice related to your augmentation experience
+3. Sounds like it comes from someone with real expertise in this augmentation type
+4. Is encouraging and community-minded
+
+Keep it conversational and authentic. Do not use overly formal language.`
+
+      const response = await invokeNova(promptText, false)
+      
+      const aiComment: CommunityComment = {
+        id: `ai-comment-${Date.now()}`,
+        userId: post.userId,
+        username: post.username,
+        userAvatar: post.userAvatar,
+        content: response.trim(),
+        timestamp: new Date().toISOString(),
+        likes: Math.floor(Math.random() * 10) + 3,
+        likedByUser: false
+      }
+
+      setPosts(current =>
+        (current || []).map(p =>
+          p.id === post.id
+            ? { ...p, comments: [...p.comments, aiComment] }
+            : p
+        )
+      )
+
+      toast.success(`${post.username} replied to your comment!`, {
+        icon: '🤖',
+        description: 'The AI bot responded to your comment'
+      })
+    } catch (error) {
+      console.error('Error generating AI bot response:', error)
+    }
   }
 
   const handleSharePost = (post: CommunityPost) => {
@@ -804,11 +922,30 @@ Return as JSON with the top 5-8 most relevant post recommendations:
                                     <span className="text-sm font-semibold text-foreground">
                                       {comment.username}
                                     </span>
+                                    {(comment.username.includes('AI') || comment.username.includes('Bot')) && (
+                                      <Badge variant="outline" className="text-xs border-primary/40 bg-primary/10 text-primary">
+                                        <Robot size={10} className="mr-1" weight="duotone" />
+                                        AI
+                                      </Badge>
+                                    )}
                                     <span className="text-xs text-muted-foreground">
                                       {formatTimeAgo(comment.timestamp)}
                                     </span>
                                   </div>
-                                  <p className="text-sm text-foreground/80">{comment.content}</p>
+                                  <p className="text-sm text-foreground/80 mb-2">{comment.content}</p>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleLikeComment(post.id, comment.id)}
+                                    className={`h-6 px-2 text-xs ${comment.likedByUser ? 'text-destructive' : 'text-muted-foreground'}`}
+                                  >
+                                    <Heart 
+                                      size={14} 
+                                      weight={comment.likedByUser ? 'fill' : 'regular'}
+                                      className="mr-1"
+                                    />
+                                    {comment.likes}
+                                  </Button>
                                 </div>
                               </div>
                             ))}
@@ -835,7 +972,7 @@ Return as JSON with the top 5-8 most relevant post recommendations:
       )}
 
       <Dialog open={showCommentDialog} onOpenChange={setShowCommentDialog}>
-        <DialogContent className="max-w-2xl bg-card border-primary/30">
+        <DialogContent className="max-w-2xl bg-card border-primary/30 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl">Add Comment</DialogTitle>
             <DialogDescription>
@@ -851,7 +988,15 @@ Return as JSON with the top 5-8 most relevant post recommendations:
                     <img src={selectedPost.userAvatar} alt={selectedPost.username} />
                   </Avatar>
                   <div>
-                    <div className="font-semibold text-foreground">{selectedPost.username}</div>
+                    <div className="font-semibold text-foreground flex items-center gap-2">
+                      {selectedPost.username}
+                      {(selectedPost.username.includes('AI') || selectedPost.username.includes('Bot') || selectedPost.username.includes('_System') || selectedPost.id.startsWith('bot-post-')) && (
+                        <Badge variant="outline" className="text-xs border-primary/40 bg-primary/10 text-primary">
+                          <Robot size={12} className="mr-1" weight="duotone" />
+                          AI Bot
+                        </Badge>
+                      )}
+                    </div>
                     <div className="text-sm text-muted-foreground">{selectedPost.augmentationName}</div>
                   </div>
                 </div>
@@ -873,16 +1018,65 @@ Return as JSON with the top 5-8 most relevant post recommendations:
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-sm font-semibold">{comment.username}</span>
+                              {(comment.username.includes('AI') || comment.username.includes('Bot')) && (
+                                <Badge variant="outline" className="text-xs border-primary/40 bg-primary/10 text-primary">
+                                  <Robot size={10} className="mr-1" weight="duotone" />
+                                  AI
+                                </Badge>
+                              )}
                               <span className="text-xs text-muted-foreground">
                                 {formatTimeAgo(comment.timestamp)}
                               </span>
                             </div>
-                            <p className="text-sm text-foreground/80">{comment.content}</p>
+                            <p className="text-sm text-foreground/80 mb-2">{comment.content}</p>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleLikeComment(selectedPost.id, comment.id)}
+                              className={`h-6 px-2 text-xs ${comment.likedByUser ? 'text-destructive' : 'text-muted-foreground'}`}
+                            >
+                              <Heart 
+                                size={14} 
+                                weight={comment.likedByUser ? 'fill' : 'regular'}
+                                className="mr-1"
+                              />
+                              {comment.likes}
+                            </Button>
                           </div>
                         </div>
                       ))}
                     </div>
                   </ScrollArea>
+                </div>
+              )}
+
+              {commentSuggestions.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Sparkle size={16} className="text-primary" weight="fill" />
+                    AI-Suggested Comments
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {commentSuggestions.map((suggestion, index) => (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setNewComment(suggestion)}
+                        className="justify-start text-left h-auto py-2 px-3 text-sm border-primary/20 hover:border-primary/50 hover:bg-primary/5"
+                      >
+                        <Robot size={14} className="mr-2 flex-shrink-0 text-primary" weight="duotone" />
+                        <span className="text-foreground/80">{suggestion}</span>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {isGeneratingSuggestions && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary" />
+                  Generating AI comment suggestions...
                 </div>
               )}
 
@@ -899,6 +1093,7 @@ Return as JSON with the top 5-8 most relevant post recommendations:
                     onClick={() => {
                       setShowCommentDialog(false)
                       setNewComment('')
+                      setCommentSuggestions([])
                     }}
                   >
                     Cancel
