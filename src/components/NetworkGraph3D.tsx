@@ -42,8 +42,8 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
   const nodesRef = useRef<Node3D[]>([])
   const linksRef = useRef<Link3D[]>([])
   const raycasterRef = useRef<THREE.Raycaster | null>(null)
-  const mouseRef = useRef<THREE.Vector2>(new THREE.Vector2())
-  const animationFrameRef = useRef<number>()
+  const mouseRef = useRef<THREE.Vector2>(new THREE.Vector2(0, 0))
+  const animationFrameRef = useRef<number | undefined>(undefined)
   
   const [selectedNode, setSelectedNode] = useState<Node3D | null>(null)
   const [filterType, setFilterType] = useState<'all' | 'critical' | 'warning' | 'info'>('all')
@@ -81,7 +81,10 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
   const createTextSprite = (text: string, color: THREE.Color): THREE.Sprite => {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
-    if (!context) return new THREE.Sprite()
+    if (!context) {
+      const defaultMaterial = new THREE.SpriteMaterial()
+      return new THREE.Sprite(defaultMaterial)
+    }
 
     canvas.width = 512
     canvas.height = 128

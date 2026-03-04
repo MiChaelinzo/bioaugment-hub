@@ -225,7 +225,7 @@ export function NetworkGraph({ augmentations, conflictMap, onNodeClick }: Networ
           if (!event.active) simulation.alphaTarget(0)
           d.fx = null
           d.fy = null
-        })
+        }) as any
       )
       .style('cursor', 'pointer')
       .on('click', (_event: MouseEvent, d: NetworkNode) => {
@@ -258,9 +258,9 @@ export function NetworkGraph({ augmentations, conflictMap, onNodeClick }: Networ
           .style('opacity', 0.9)
       })
 
-    node.each(function(this: SVGGElement, d: NetworkNode) {
+    node.each(function(d: NetworkNode) {
       if (d.conflicts > 0) {
-        d3.select(this).append('circle')
+        d3.select(this as SVGGElement).append('circle')
           .attr('r', 12)
           .attr('cx', 15)
           .attr('cy', -15)
