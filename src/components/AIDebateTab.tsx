@@ -11,10 +11,10 @@ import {
   ChatsCircle, 
   Trophy, 
   Gear, 
-  Play, 
-  Pause, 
-  Flask, 
-  ShieldChevron, 
+  Flask,
+  Pause,
+  Play,
+  ShieldChevron,
   Robot,
   ThumbsUp
 } from '@phosphor-icons/react'
@@ -46,7 +46,7 @@ interface AIDebateTabProps {
   augmentations?: any[]
 }
 
-const AI_BOTS: AIBot[] = [
+const AI_BOTS: AIBot[] =[
   {
     id: 'biohacker',
     name: 'Cipher',
@@ -81,15 +81,15 @@ const AI_BOTS: AIBot[] = [
 
 export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [messages, setMessages] = useState<DebateMessage[]>([])
-  const [isDebating, setIsDebating] = useState(false)
+  const[isDebating, setIsDebating] = useState(false)
   const [debateTopic, setDebateTopic] = useState<string>('')
   const [customTopic, setCustomTopic] = useState('')
-  const [selectedBots, setSelectedBots] = useState<string[]>(AI_BOTS.map(bot => bot.id))
+  const[selectedBots, setSelectedBots] = useState<string[]>(AI_BOTS.map(bot => bot.id))
   const scrollRef = useRef<HTMLDivElement>(null)
   const [debateRound, setDebateRound] = useState(0)
   const maxRounds = 3
-  const [votedMessages, setVotedMessages] = useKV<string[]>('debate-voted-messages', [])
-  const [activeTab, setActiveTab] = useState('debate')
+  const[votedMessages, setVotedMessages] = useKV<string[]>('debate-voted-messages', [])
+  const[activeTab, setActiveTab] = useState('debate')
   const [thinkingBot, setThinkingBot] = useState<string | null>(null)
   const [typingBot, setTypingBot] = useState<string | null>(null)
 
@@ -100,7 +100,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   }, [messages, thinkingBot, typingBot])
 
   const getDebateTopics = () => {
-    const topics = [
+    const topics =[
       'Optimal nootropic stack for cognitive enhancement',
       'Safety vs effectiveness in neural augmentations',
       'Pharmaceutical vs cybernetic enhancement approaches',
@@ -165,17 +165,17 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       votes: 0
     }
 
-    let currentMessages: DebateMessage[] = [introMessage]
+    let currentMessages: DebateMessage[] =[introMessage]
     setMessages(currentMessages)
 
     for (let round = 0; round < maxRounds; round++) {
-      if (!isDebating) break // Allow breaking the loop if user stops (implementation of stop not shown but good practice)
+      if (!isDebating) break 
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
       for (const bot of activeBots) {
         setThinkingBot(bot.id)
-        await new Promise(resolve => setTimeout(resolve, 800)) // Sim thinking time
+        await new Promise(resolve => setTimeout(resolve, 800)) 
         setThinkingBot(null)
 
         setTypingBot(bot.id)
@@ -194,7 +194,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
 
         currentMessages = [...currentMessages, newMessage]
         setMessages(currentMessages)
-        await new Promise(resolve => setTimeout(resolve, 1000)) // Reading time
+        await new Promise(resolve => setTimeout(resolve, 1000)) 
       }
     }
 
@@ -222,7 +222,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       msg.id === messageId ? { ...msg, votes: msg.votes + 1 } : msg
     ))
 
-    setVotedMessages(current => [...(current || []), messageId])
+    setVotedMessages(current =>[...(current || []), messageId])
     toast.success('Vote recorded!')
   }
 
@@ -446,4 +446,3 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     </div>
   )
 }
-
