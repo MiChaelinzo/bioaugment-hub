@@ -36,10 +36,42 @@ import { Plus, Sparkle, ChatCircle, Books, MagnifyingGlass, Storefront, Wallet, 
 import { Augmentation, AugmentationType, LibraryItem, CyberShopItem, WalletData, UserProfile } from '@/lib/types'
 import { motion } from 'framer-motion'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { authService } from '@/lib/auth'
 
 function App() {
   const [userProfile, setUserProfile] = useKV<UserProfile | null>('user-profile', null)
   const [showOnboarding, setShowOnboarding] = useState(false)
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true)
+
+  useEffect(() => {
+    const checkExistingAuth = async () => {
+      try {
+        const githubUser = await authService.tryGitHubAuth()
+        if (githubUser && !userProfile) {
+          const profile: Partial<UserProfile> = {
+            id: githubUser.id,
+            username: githubUser.username,
+            email: githubUser.email,
+            createdAt: new Date().toISOString(),
+            onboardingCompleted: false,
+            twoFactorAuth: {
+              enabled: false,
+              method: 'none',
+            },
+          }
+          setUserProfile(profile as UserProfile)
+          setShowOnboarding(true)
+          toast.success(`Welcome back, ${githubUser.username}!`)
+        }
+      } catch (error) {
+        console.log('No GitHub auth available')
+      } finally {
+        setIsCheckingAuth(false)
+      }
+    }
+
+    checkExistingAuth()
+  }, [])
 
   const handleWelcomeComplete = (username: string, email: string) => {
     const profile: Partial<UserProfile> = {
@@ -64,8 +96,20 @@ function App() {
   }
 
   const handleLogout = () => {
+    authService.logout()
     setUserProfile(null)
     toast.success('Logged out successfully')
+  }
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Sparkle size={64} className="mx-auto text-primary mb-4 animate-pulse" weight="duotone" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    )
   }
 
   if (!userProfile) {

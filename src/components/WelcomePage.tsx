@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
 import { Sparkle, Brain, Lightning, Eye, Robot, GithubLogo, GoogleLogo, ArrowLeft } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { authService } from '@/lib/auth'
 
 interface WelcomePageProps {
   onComplete: (username: string, email: string) => void
@@ -20,33 +21,65 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleGetStarted = () => {
     setStep('auth')
   }
 
-  const handleAuth = () => {
-    if (authMode === 'signup') {
-      if (!username.trim() || !email.trim() || !password.trim()) {
-        toast.error('Please fill in all fields')
-        return
+  const handleAuth = async () => {
+    setIsLoading(true)
+    try {
+      if (authMode === 'signup') {
+        const result = await authService.loginWithEmail(username, email, password)
+        if (result.success && result.user) {
+          toast.success('Account created successfully!')
+          onComplete(result.user.username, result.user.email)
+        } else {
+          toast.error(result.error || 'Failed to create account')
+        }
+      } else {
+        const result = await authService.validateLogin(email, password)
+        if (result.success && result.user) {
+          toast.success('Welcome back!')
+          onComplete(result.user.username, result.user.email)
+        } else {
+          toast.error(result.error || 'Login failed')
+        }
       }
-      if (password.length < 8) {
-        toast.error('Password must be at least 8 characters')
-        return
-      }
-      onComplete(username, email)
-    } else {
-      if (!email.trim() || !password.trim()) {
-        toast.error('Please enter your credentials')
-        return
-      }
-      toast.info('Login functionality coming soon!')
+    } finally {
+      setIsLoading(false)
     }
   }
 
-  const handleSocialAuth = (provider: string) => {
-    toast.info(`${provider} authentication coming soon!`)
+  const handleGitHubAuth = async () => {
+    setIsLoading(true)
+    try {
+      const result = await authService.loginWithGitHub()
+      if (result.success && result.user) {
+        toast.success(`Welcome, ${result.user.username}!`)
+        onComplete(result.user.username, result.user.email)
+      } else {
+        toast.error(result.error || 'GitHub authentication failed')
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleGoogleAuth = async () => {
+    setIsLoading(true)
+    try {
+      const result = await authService.loginWithGoogle()
+      if (result.success && result.user) {
+        toast.success(`Welcome, ${result.user.username}!`)
+        onComplete(result.user.username, result.user.email)
+      } else {
+        toast.error(result.error || 'Google authentication failed')
+      }
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const toggleAuthMode = () => {
@@ -152,13 +185,12 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
               <Button
                 onClick={handleAuth}
-                disabled={authMode === 'signup' 
+                disabled={isLoading || (authMode === 'signup' 
                   ? !username.trim() || !email.trim() || !password.trim()
-                  : !email.trim() || !password.trim()
-                }
+                  : !email.trim() || !password.trim())}
                 className="w-full bg-accent hover:bg-accent/90 text-accent-foreground glow-accent"
               >
-                {authMode === 'signup' ? 'Create Account' : 'Sign In'}
+                {isLoading ? 'Please wait...' : authMode === 'signup' ? 'Create Account' : 'Sign In'}
               </Button>
 
               <div className="relative">
@@ -170,7 +202,8 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
               <div className="grid grid-cols-2 gap-3">
                 <Button
-                  onClick={() => handleSocialAuth('GitHub')}
+                  onClick={handleGitHubAuth}
+                  disabled={isLoading}
                   variant="outline"
                   className="border-border hover:bg-secondary/50"
                 >
@@ -178,7 +211,8 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
                   GitHub
                 </Button>
                 <Button
-                  onClick={() => handleSocialAuth('Google')}
+                  onClick={handleGoogleAuth}
+                  disabled={isLoading}
                   variant="outline"
                   className="border-border hover:bg-secondary/50"
                 >
