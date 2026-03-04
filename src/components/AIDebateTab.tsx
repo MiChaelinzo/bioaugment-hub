@@ -1,28 +1,29 @@
-import { useState, useEffect, useRef } from '
-import { Button } from '@/components/ui/bu
-
-import { Textarea } from '@/
-import { Tabs, TabsContent, Tab
-i
-
-export function AIDebateTab({ augmentations }: AIDebateTabProps) {
-  return (
-    <div className="h-full flex flex-col">
-      <AIDebateMode 
-        isOpen={true} 
-        onClose={() => {}} 
-        augmentations={augmentations}
-  Gear,
-  ChatCent
-  S
- 
-  MicrophoneSlash,
-  User
+import { useState, useEffect, useRef } from 'react'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { useKV } from '@github/spark/hooks'
+import {
+  UsersThree,
+  ChatsCircle,
+  Play,
+  Pause,
+  ArrowsClockwise,
+  Trophy,
+  ThumbsUp,
+  Crown,
+  Brain,
+  Flask,
+  ShieldChevron,
+  Robot,
+  Gear
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
-import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
-import { invokeNova } from '@/lib/nova-client'
 
 interface AIDebateTabProps {
   augmentations: Augmentation[]
@@ -111,8 +112,6 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [activeTab, setActiveTab] = useState('debate')
   const [thinkingBot, setThinkingBot] = useState<string | null>(null)
   const [typingBot, setTypingBot] = useState<string | null>(null)
-  const [activeSpeaker, setActiveSpeaker] = useState<string | null>(null)
-  const [voiceEnabled, setVoiceEnabled] = useKV<boolean>('debate-voice-enabled', false)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -138,7 +137,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
       : 'No previous messages'
 
-    const prompt = `You are ${bot.name}, a ${bot.role}. ${bot.personality}.
+    const promptText = `You are ${bot.name}, a ${bot.role}. ${bot.personality}.
 
 Debate Topic: ${topic}
 
@@ -148,7 +147,7 @@ ${context}
 Provide a focused 2-3 sentence response from your expert perspective.`
 
     try {
-      const response = await invokeNova(prompt)
+      const response = await window.spark.llm(promptText)
       return response
     } catch (error) {
       return `As a ${bot.role}, I believe this topic requires careful consideration.`
@@ -167,7 +166,7 @@ Provide a focused 2-3 sentence response from your expert perspective.`
 
     const topic = debateTopic === 'custom' ? customTopic : debateTopic
 
-    setMessages([{
+    const newMessages: DebateMessage[] = [{
       id: 'intro',
       botId: 'system',
       botName: 'Moderator',
@@ -177,7 +176,9 @@ Provide a focused 2-3 sentence response from your expert perspective.`
       color: 'oklch(0.75 0.15 195)',
       icon: <ChatsCircle size={20} weight="duotone" />,
       votes: 0
-    }])
+    }]
+    
+    setMessages(newMessages)
 
     for (let round = 0; round < maxRounds; round++) {
       setDebateRound(round)
@@ -187,11 +188,10 @@ Provide a focused 2-3 sentence response from your expert perspective.`
         setThinkingBot(bot.id)
         await new Promise(resolve => setTimeout(resolve, 800))
         
-        const currentMessages = [...messages]
         setThinkingBot(null)
         setTypingBot(bot.id)
         
-        const response = await generateBotResponse(bot, topic, currentMessages, round)
+        const response = await generateBotResponse(bot, topic, newMessages, round)
         await new Promise(resolve => setTimeout(resolve, 1200))
         
         setTypingBot(null)
@@ -208,12 +208,13 @@ Provide a focused 2-3 sentence response from your expert perspective.`
           votes: 0
         }
 
-        setMessages(prev => [...prev, newMessage])
+        newMessages.push(newMessage)
+        setMessages([...newMessages])
         await new Promise(resolve => setTimeout(resolve, 600))
       }
     }
 
-    setMessages(prev => [...prev, {
+    const conclusionMessage: DebateMessage = {
       id: 'conclusion',
       botId: 'system',
       botName: 'Moderator',
@@ -223,7 +224,10 @@ Provide a focused 2-3 sentence response from your expert perspective.`
       color: 'oklch(0.75 0.15 195)',
       icon: <ChatsCircle size={20} weight="duotone" />,
       votes: 0
-    }])
+    }
+    
+    newMessages.push(conclusionMessage)
+    setMessages([...newMessages])
 
     setIsDebating(false)
     toast.success('Debate completed!')
