@@ -26,7 +26,7 @@
 
 *A transhumanist enhancement platform powered by Amazon Nova.*
 
-**[🚀🌐 OPEN LIVE TEST APP](https://bioaugment-hub--michaelinzo.github.app/)** | **[📖 READ PROJECT STORY]([🏗️Builder-AWS](https://builder.aws.com/content/2rqgaDOy42llBhQYZdglQHWUzak/engineering-the-future-of-human-enhancement-with-amazon-nova))**
+**[🚀🌐 OPEN LIVE TEST APP](https://bioaugment-hub--michaelinzo.github.app/)** | **[📖 READ PROJECT STORY ON AWS BUILDER](https://builder.aws.com/content/2rqgaDOy42llBhQYZdglQHWUzak/engineering-the-future-of-human-enhancement-with-amazon-nova)**
 
 *Experience a cyberpunk-inspired interface designed for the future of human enhancement*
 
