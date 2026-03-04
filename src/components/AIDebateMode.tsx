@@ -9,6 +9,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
 import { 
   UsersThree, 
   PaperPlaneTilt, 
@@ -26,7 +29,10 @@ import {
   Crown,
   Gear,
   Lightbulb,
-  ChatCenteredDots
+  ChatCenteredDots,
+  SpeakerHigh,
+  SpeakerSlash,
+  SpeakerSimpleHigh
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -59,6 +65,11 @@ interface AIBot {
   personality: string
   color: string
   icon: React.ReactNode
+  voiceSettings: {
+    pitch: number
+    rate: number
+    voiceIndex: number
+  }
 }
 
 const AI_BOTS: AIBot[] = [
@@ -69,7 +80,12 @@ const AI_BOTS: AIBot[] = [
     expertise: 'Neural interfaces, cognitive enhancement, brain-computer interfaces',
     personality: 'Scientific, data-driven, cautious about safety',
     color: 'oklch(0.75 0.15 195)',
-    icon: <Brain size={20} weight="duotone" />
+    icon: <Brain size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.9,
+      rate: 0.95,
+      voiceIndex: 0
+    }
   },
   {
     id: 'biohacker',
@@ -78,7 +94,12 @@ const AI_BOTS: AIBot[] = [
     expertise: 'Nootropics, pharmaceutical stacks, self-experimentation',
     personality: 'Experimental, risk-tolerant, optimization-focused',
     color: 'oklch(0.80 0.20 150)',
-    icon: <Flask size={20} weight="duotone" />
+    icon: <Flask size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.15,
+      rate: 1.1,
+      voiceIndex: 1
+    }
   },
   {
     id: 'ethicist',
@@ -87,7 +108,12 @@ const AI_BOTS: AIBot[] = [
     expertise: 'Ethics, long-term implications, human enhancement philosophy',
     personality: 'Thoughtful, questions assumptions, considers societal impact',
     color: 'oklch(0.65 0.18 285)',
-    icon: <ShieldChevron size={20} weight="duotone" />
+    icon: <ShieldChevron size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 0.85,
+      rate: 0.85,
+      voiceIndex: 2
+    }
   },
   {
     id: 'clinician',
@@ -96,7 +122,12 @@ const AI_BOTS: AIBot[] = [
     expertise: 'Medical safety, drug interactions, clinical trials',
     personality: 'Pragmatic, evidence-based, patient safety first',
     color: 'oklch(0.70 0.16 340)',
-    icon: <Sparkle size={20} weight="duotone" />
+    icon: <Sparkle size={20} weight="duotone" />,
+    voiceSettings: {
+      pitch: 1.0,
+      rate: 1.0,
+      voiceIndex: 3
+    }
   }
 ]
 
@@ -114,12 +145,105 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   const [thinkingBot, setThinkingBot] = useState<string | null>(null)
   const [typingBot, setTypingBot] = useState<string | null>(null)
   const [activeSpeaker, setActiveSpeaker] = useState<string | null>(null)
+  const [voiceEnabled, setVoiceEnabled] = useKV<boolean>('debate-voice-enabled', true)
+  const [voiceVolume, setVoiceVolume] = useKV<number>('debate-voice-volume', 0.8)
+  const [voiceSpeed, setVoiceSpeed] = useKV<number>('debate-voice-speed', 1.0)
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
+  const currentUtterance = useRef<SpeechSynthesisUtterance | null>(null)
+  const [isSpeaking, setIsSpeaking] = useState(false)
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [messages])
+
+  useEffect(() => {
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices()
+      setAvailableVoices(voices)
+    }
+
+    loadVoices()
+    
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices
+    }
+
+    return () => {
+      if (currentUtterance.current) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeaking()
+    }
+  }, [isOpen])
+
+  const speak = (text: string, bot: AIBot) => {
+    if (!voiceEnabled || typeof window === 'undefined' || !window.speechSynthesis) {
+      return Promise.resolve()
+    }
+
+    return new Promise<void>((resolve) => {
+      stopSpeaking()
+
+      const utterance = new SpeechSynthesisUtterance(text)
+      currentUtterance.current = utterance
+
+      if (availableVoices.length > 0) {
+        const voiceIndex = bot.voiceSettings.voiceIndex % availableVoices.length
+        utterance.voice = availableVoices[voiceIndex]
+      }
+
+      utterance.pitch = bot.voiceSettings.pitch
+      utterance.rate = bot.voiceSettings.rate * (voiceSpeed || 1.0)
+      utterance.volume = voiceVolume || 0.8
+
+      utterance.onstart = () => {
+        setIsSpeaking(true)
+        setActiveSpeaker(bot.id)
+      }
+
+      utterance.onend = () => {
+        setIsSpeaking(false)
+        setActiveSpeaker(null)
+        currentUtterance.current = null
+        resolve()
+      }
+
+      utterance.onerror = () => {
+        setIsSpeaking(false)
+        setActiveSpeaker(null)
+        currentUtterance.current = null
+        resolve()
+      }
+
+      window.speechSynthesis.speak(utterance)
+    })
+  }
+
+  const stopSpeaking = () => {
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel()
+      setIsSpeaking(false)
+      setActiveSpeaker(null)
+      currentUtterance.current = null
+    }
+  }
+
+  const toggleVoice = () => {
+    setVoiceEnabled(!voiceEnabled)
+    if (voiceEnabled) {
+      stopSpeaking()
+      toast.info('Voice synthesis disabled')
+    } else {
+      toast.success('Voice synthesis enabled')
+    }
+  }
 
   const getDebateTopics = () => {
     const topics = [
@@ -238,8 +362,11 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
         setMessages(prev => [...prev, newMessage])
         
-        await new Promise(resolve => setTimeout(resolve, 600))
-        setActiveSpeaker(null)
+        if (voiceEnabled) {
+          await speak(response, bot)
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 600))
+        }
         
         await new Promise(resolve => setTimeout(resolve, 400))
       }
@@ -280,7 +407,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
     setIsDebating(false)
     setThinkingBot(null)
     setTypingBot(null)
-    setActiveSpeaker(null)
+    stopSpeaking()
     toast.info('Debate stopped')
   }
 
@@ -292,7 +419,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
     setActiveTab('debate')
     setThinkingBot(null)
     setTypingBot(null)
-    setActiveSpeaker(null)
+    stopSpeaking()
   }
 
   const toggleBot = (botId: string) => {
@@ -383,6 +510,26 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 <Gear size={18} className="mr-2" />
                 Settings
               </TabsTrigger>
+              <div className="ml-auto flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant={voiceEnabled ? "default" : "outline"}
+                  onClick={toggleVoice}
+                  className={voiceEnabled ? "bg-primary hover:bg-primary/90" : "border-primary/30"}
+                >
+                  {voiceEnabled ? (
+                    <>
+                      <SpeakerHigh size={16} weight="fill" className="mr-1.5" />
+                      Voice On
+                    </>
+                  ) : (
+                    <>
+                      <SpeakerSlash size={16} weight="fill" className="mr-1.5" />
+                      Voice Off
+                    </>
+                  )}
+                </Button>
+              </div>
             </TabsList>
           </div>
 
@@ -1084,6 +1231,146 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                       <div className="text-sm text-muted-foreground mb-1">Debate Rounds</div>
                       <div className="text-2xl font-bold text-primary font-mono">{maxRounds}</div>
                     </motion.div>
+                  </div>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-border">
+                  <h4 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                    <SpeakerSimpleHigh size={20} weight="duotone" className="text-primary" />
+                    Voice Synthesis Settings
+                  </h4>
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <Label htmlFor="voice-toggle" className="text-sm font-medium text-foreground">
+                          Enable Voice Synthesis
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          AI experts will speak their arguments aloud during debates
+                        </p>
+                      </div>
+                      <Switch
+                        id="voice-toggle"
+                        checked={voiceEnabled || false}
+                        onCheckedChange={(checked) => {
+                          setVoiceEnabled(checked)
+                          if (!checked) stopSpeaking()
+                          toast.success(checked ? 'Voice synthesis enabled' : 'Voice synthesis disabled')
+                        }}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="volume-slider" className="text-sm font-medium text-foreground">
+                          Volume
+                        </Label>
+                        <span className="text-sm font-mono text-primary">
+                          {Math.round((voiceVolume || 0.8) * 100)}%
+                        </span>
+                      </div>
+                      <Slider
+                        id="volume-slider"
+                        min={0}
+                        max={1}
+                        step={0.1}
+                        value={[voiceVolume || 0.8]}
+                        onValueChange={([value]) => setVoiceVolume(value)}
+                        disabled={!voiceEnabled}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="speed-slider" className="text-sm font-medium text-foreground">
+                          Speech Speed
+                        </Label>
+                        <span className="text-sm font-mono text-primary">
+                          {(voiceSpeed || 1.0).toFixed(1)}x
+                        </span>
+                      </div>
+                      <Slider
+                        id="speed-slider"
+                        min={0.5}
+                        max={2.0}
+                        step={0.1}
+                        value={[voiceSpeed || 1.0]}
+                        onValueChange={([value]) => setVoiceSpeed(value)}
+                        disabled={!voiceEnabled}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {availableVoices.length > 0 && (
+                      <div className="p-4 bg-primary/10 rounded-lg border border-primary/30">
+                        <div className="flex items-center gap-2 text-sm">
+                          <SpeakerSimpleHigh size={16} weight="duotone" className="text-primary" />
+                          <span className="text-foreground font-medium">
+                            {availableVoices.length} voices available
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Each AI expert uses a unique voice profile for distinct personality
+                        </p>
+                      </div>
+                    )}
+
+                    {isSpeaking && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="p-4 bg-accent/10 rounded-lg border border-accent/30"
+                      >
+                        <div className="flex items-center gap-3">
+                          <motion.div
+                            animate={{ 
+                              scale: [1, 1.2, 1],
+                              rotate: [0, 10, -10, 0]
+                            }}
+                            transition={{ 
+                              duration: 1,
+                              repeat: Infinity,
+                              ease: "easeInOut"
+                            }}
+                          >
+                            <SpeakerHigh size={20} weight="duotone" className="text-accent" />
+                          </motion.div>
+                          <div className="flex-1">
+                            <div className="text-sm font-medium text-foreground">
+                              {AI_BOTS.find(b => b.id === activeSpeaker)?.name} is speaking
+                            </div>
+                            <div className="flex gap-1 mt-2">
+                              {[0, 1, 2, 3, 4].map((i) => (
+                                <motion.div
+                                  key={i}
+                                  className="w-1 bg-accent rounded-full"
+                                  animate={{ 
+                                    height: [8, 20, 12, 24, 8],
+                                    opacity: [0.5, 1, 0.7, 1, 0.5]
+                                  }}
+                                  transition={{ 
+                                    duration: 0.8, 
+                                    repeat: Infinity,
+                                    delay: i * 0.1,
+                                    ease: "easeInOut"
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={stopSpeaking}
+                            className="border-accent/30 hover:bg-accent/10"
+                          >
+                            <Pause size={14} weight="fill" className="mr-1" />
+                            Stop
+                          </Button>
+                        </div>
+                      </motion.div>
+                    )}
                   </div>
                 </div>
               </div>
