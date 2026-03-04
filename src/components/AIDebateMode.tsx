@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useKV } from '@github/spark/hooks'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -17,7 +18,10 @@ import {
   ChatsCircle,
   Pause,
   Play,
-  ArrowsClockwise
+  ArrowsClockwise,
+  ThumbsUp,
+  Trophy,
+  Crown
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -39,6 +43,7 @@ interface DebateMessage {
   timestamp: string
   color: string
   icon: React.ReactNode
+  votes: number
 }
 
 interface AIBot {
@@ -99,6 +104,8 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   const scrollRef = useRef<HTMLDivElement>(null)
   const [debateRound, setDebateRound] = useState(0)
   const maxRounds = 3
+  const [votedMessages, setVotedMessages] = useKV<string[]>('debate-voted-messages', [])
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -184,7 +191,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
       content: `Welcome to the AI Debate Forum. Topic: "${topic}". ${selectedBots.length} experts will discuss this topic over ${maxRounds} rounds.`,
       timestamp: new Date().toISOString(),
       color: 'oklch(0.75 0.15 195)',
-      icon: <ChatsCircle size={20} weight="duotone" />
+      icon: <ChatsCircle size={20} weight="duotone" />,
+      votes: 0
     }])
 
     for (let round = 0; round < maxRounds; round++) {
@@ -204,7 +212,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
           content: response,
           timestamp: new Date().toISOString(),
           color: bot.color,
-          icon: bot.icon
+          icon: bot.icon,
+          votes: 0
         }
 
         setMessages(prev => [...prev, newMessage])
@@ -221,7 +230,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
           content: `Round ${round + 1} complete. Moving to round ${round + 2}...`,
           timestamp: new Date().toISOString(),
           color: 'oklch(0.55 0.05 265)',
-          icon: <ArrowsClockwise size={20} weight="duotone" />
+          icon: <ArrowsClockwise size={20} weight="duotone" />,
+          votes: 0
         }])
         await new Promise(resolve => setTimeout(resolve, 1000))
       }
@@ -232,10 +242,11 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
       botId: 'system',
       botName: 'Debate Moderator',
       botRole: 'System',
-      content: `Debate concluded. All experts have presented their perspectives. Review the discussion above for comprehensive insights.`,
+      content: `Debate concluded. All experts have presented their perspectives. Vote for the best arguments and check the leaderboard to see which expert won!`,
       timestamp: new Date().toISOString(),
       color: 'oklch(0.75 0.15 195)',
-      icon: <ChatsCircle size={20} weight="duotone" />
+      icon: <ChatsCircle size={20} weight="duotone" />,
+      votes: 0
     }])
 
     setIsDebating(false)
@@ -252,6 +263,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
     setDebateRound(0)
     setDebateTopic('')
     setCustomTopic('')
+    setShowLeaderboard(false)
   }
 
   const toggleBot = (botId: string) => {
@@ -260,6 +272,54 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
         ? prev.filter(id => id !== botId)
         : [...prev, botId]
     )
+  }
+
+  const handleVote = (messageId: string) => {
+    if (votedMessages?.includes(messageId)) {
+      toast.error('You already voted for this argument')
+      return
+    }
+
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId 
+        ? { ...msg, votes: msg.votes + 1 }
+        : msg
+    ))
+
+    setVotedMessages(current => [...(current || []), messageId])
+    
+    toast.success('Vote recorded!', {
+      description: 'Your vote for the best argument has been counted.'
+    })
+  }
+
+  const hasVoted = (messageId: string) => {
+    return votedMessages?.includes(messageId) || false
+  }
+
+  const getBotStats = () => {
+    const stats = new Map<string, { name: string, role: string, color: string, votes: number, messages: number }>()
+    
+    messages.forEach(msg => {
+      if (msg.botId !== 'system') {
+        if (!stats.has(msg.botId)) {
+          stats.set(msg.botId, {
+            name: msg.botName,
+            role: msg.botRole,
+            color: msg.color,
+            votes: 0,
+            messages: 0
+          })
+        }
+        const botStats = stats.get(msg.botId)!
+        botStats.votes += msg.votes
+        botStats.messages += 1
+      }
+    })
+
+    return Array.from(stats.entries())
+      .map(([id, data]) => ({ id, ...data }))
+      .sort((a, b) => b.votes - a.votes)
   }
 
   return (
@@ -309,8 +369,9 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
               </div>
             </Card>
 
-            <Card className="p-4 bg-secondary/30 border-border flex-1">
-              <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
+            {!showLeaderboard ? (
+              <Card className="p-4 bg-secondary/30 border-border flex-1">
+                <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
               <Select 
                 value={debateTopic} 
                 onValueChange={setDebateTopic}
@@ -402,7 +463,105 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                   </div>
                 </div>
               )}
-            </Card>
+              </Card>
+            ) : (
+              <Card className="p-4 bg-secondary/30 border-border flex-1">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <Trophy size={18} weight="duotone" className="text-accent" />
+                    Leaderboard
+                  </h3>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowLeaderboard(false)}
+                    className="h-8 px-2"
+                  >
+                    Back
+                  </Button>
+                </div>
+
+                <div className="space-y-3">
+                  {getBotStats().length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      No debate data yet
+                    </p>
+                  ) : (
+                    getBotStats().map((bot, index) => (
+                      <motion.div
+                        key={bot.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                        className="relative"
+                      >
+                        <div 
+                          className={`p-3 rounded-lg border transition-all ${
+                            index === 0 
+                              ? 'border-accent bg-accent/10 glow-accent' 
+                              : 'border-border bg-card'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-background/50 font-bold text-foreground">
+                              {index === 0 ? (
+                                <Crown size={18} weight="fill" className="text-accent" />
+                              ) : (
+                                <span className="text-sm">{index + 1}</span>
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-semibold text-sm text-foreground truncate">
+                                {bot.name}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {bot.role}
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="flex items-center gap-1 text-primary">
+                                <ThumbsUp size={14} weight="fill" />
+                                <span className="font-bold text-lg font-mono">{bot.votes}</span>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {bot.messages} args
+                              </div>
+                            </div>
+                          </div>
+                          {index === 0 && bot.votes > 0 && (
+                            <div className="mt-2 pt-2 border-t border-accent/30">
+                              <p className="text-xs text-accent font-medium">
+                                🏆 Most Convincing Expert
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+
+                {!isDebating && messages.length > 0 && getBotStats().length > 0 && (
+                  <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/30">
+                    <div className="text-xs text-muted-foreground mb-1">Total Votes Cast</div>
+                    <div className="text-xl font-bold text-primary font-mono">
+                      {messages.reduce((sum, msg) => sum + msg.votes, 0)}
+                    </div>
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {!isDebating && messages.length > 0 && (
+              <Button
+                onClick={() => setShowLeaderboard(!showLeaderboard)}
+                variant="outline"
+                className="border-accent/30 hover:bg-accent/10 hover:border-accent"
+              >
+                <Trophy size={18} weight="duotone" className="mr-2" />
+                {showLeaderboard ? 'Hide' : 'Show'} Leaderboard
+              </Button>
+            )}
           </div>
 
           <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden">
@@ -482,6 +641,40 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                               <p className="text-sm text-foreground/90 leading-relaxed">
                                 {message.content}
                               </p>
+                              
+                              {message.botId !== 'system' && (
+                                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border">
+                                  <Button
+                                    size="sm"
+                                    variant={hasVoted(message.id) ? "default" : "outline"}
+                                    onClick={() => handleVote(message.id)}
+                                    disabled={hasVoted(message.id) || isDebating}
+                                    className={`h-8 ${
+                                      hasVoted(message.id) 
+                                        ? 'bg-primary hover:bg-primary/90' 
+                                        : 'border-primary/30 hover:bg-primary/10 hover:border-primary'
+                                    }`}
+                                  >
+                                    <ThumbsUp 
+                                      size={14} 
+                                      weight={hasVoted(message.id) ? "fill" : "regular"} 
+                                      className="mr-1.5" 
+                                    />
+                                    {hasVoted(message.id) ? 'Voted' : 'Vote'}
+                                  </Button>
+                                  {message.votes > 0 && (
+                                    <div className="flex items-center gap-1.5 text-primary">
+                                      <ThumbsUp size={14} weight="fill" />
+                                      <span className="font-bold font-mono text-sm">
+                                        {message.votes}
+                                      </span>
+                                      <span className="text-xs text-muted-foreground">
+                                        {message.votes === 1 ? 'vote' : 'votes'}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </Card>
