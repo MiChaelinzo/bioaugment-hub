@@ -1,23 +1,23 @@
 import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useKV } from '@github/spark/hooks'
-import {
-  ChatsCircle,
-  Play,
-  Pause,
-  Trophy,
-  Gear,
-  Brain,
-  Flask,
-  ShieldChevron,
-  Robot
+import { spark } from '@github/spark'
+import { 
+  ChatsCircle, 
+  Trophy, 
+  Gear, 
+  Play, 
+  Pause, 
+  Flask, 
+  ShieldChevron, 
+  Robot,
+  ThumbsUp
 } from '@phosphor-icons/react'
-import { Augmentation } from '@/lib/types'
 import { toast } from 'sonner'
 
 interface AIBot {
@@ -28,11 +28,7 @@ interface AIBot {
   personality: string
   color: string
   icon: React.ReactNode
-  voiceSettings: {
-    pitch: number
-    rate: number
-    voiceIndex: number
-  }
+  voiceSettings: { pitch: number; rate: number; voiceIndex: number }
 }
 
 interface DebateMessage {
@@ -43,29 +39,20 @@ interface DebateMessage {
   color: string
   icon: React.ReactNode
   votes: number
+  timestamp?: number
 }
 
 interface AIDebateTabProps {
-  augmentations: Augmentation[]
+  augmentations?: any[]
 }
 
 const AI_BOTS: AIBot[] = [
-  {
-    id: 'scientist',
-    name: 'Atlas',
-    role: 'Neuroscientist',
-    expertise: 'Neural augmentation, cognitive enhancement',
-    personality: 'Scientific, data-driven, cautious',
-    color: 'oklch(0.75 0.15 195)',
-    icon: <Brain size={20} weight="duotone" />,
-    voiceSettings: { pitch: 0.9, rate: 0.95, voiceIndex: 0 }
-  },
   {
     id: 'biohacker',
     name: 'Cipher',
     role: 'Biohacker',
     expertise: 'Nootropics, self-experimentation',
-    personality: 'Experimental, risk-tolerant',
+    personality: 'Experimental, risk-tolerant, pragmatic',
     color: 'oklch(0.80 0.20 150)',
     icon: <Flask size={20} weight="duotone" />,
     voiceSettings: { pitch: 1.15, rate: 1.1, voiceIndex: 1 }
@@ -75,7 +62,7 @@ const AI_BOTS: AIBot[] = [
     name: 'Axiom',
     role: 'Bioethicist',
     expertise: 'Ethics, long-term implications',
-    personality: 'Thoughtful, considers societal impact',
+    personality: 'Thoughtful, cautious, considers societal impact',
     color: 'oklch(0.65 0.18 285)',
     icon: <ShieldChevron size={20} weight="duotone" />,
     voiceSettings: { pitch: 0.85, rate: 0.85, voiceIndex: 2 }
@@ -85,7 +72,7 @@ const AI_BOTS: AIBot[] = [
     name: 'Nexus',
     role: 'Transhumanist',
     expertise: 'Post-human evolution, radical enhancement',
-    personality: 'Visionary, advocates for aggressive enhancement',
+    personality: 'Visionary, ambitious, advocates for aggressive enhancement',
     color: 'oklch(0.85 0.18 280)',
     icon: <Robot size={20} weight="duotone" />,
     voiceSettings: { pitch: 1.1, rate: 1.05, voiceIndex: 4 }
@@ -110,7 +97,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [messages])
+  }, [messages, thinkingBot, typingBot])
 
   const getDebateTopics = () => {
     const topics = [
@@ -130,36 +117,38 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
     const context = previousMessages.length > 0
       ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
-      : 'No previous messages'
+      : 'No previous messages.'
 
-    const promptText = `You are ${bot.name}, a ${bot.role}. ${bot.personality}.
+    const prompt = `You are ${bot.name}, a ${bot.role}. Your personality is ${bot.personality}.
+    
+    Topic: ${topic}
+    Current Round: ${round + 1}
+    
+    Previous Context:
+    ${context}
 
-Debate Topic: ${topic}
-
-Context - Round ${round + 1} of ${maxRounds}:
-${context}
-
-Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
+    Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
 
     try {
-      const response = await window.spark.llm(promptText, 'gpt-4o-mini')
-      return response
+      // Using spark.llm to generate response
+      const response = await spark.llm(prompt, { model: 'gpt-4o-mini' })
+      return response || `As ${bot.role}, I believe this topic requires careful consideration.`
     } catch (error) {
       console.error('Error generating bot response:', error)
-      return `As ${bot.role}, I believe this topic requires careful consideration.`
+      return `As ${bot.role}, I am analyzing the data.`
     }
   }
 
   const startDebate = async () => {
     const topic = debateTopic === 'custom' ? customTopic : debateTopic
     
-    if (!topic.trim()) {
+    if (!topic || !topic.trim()) {
       toast.error('Please select or enter a topic')
       return
     }
 
-    if (selectedBots.length === 0) {
-      toast.error('Please select at least one AI participant')
+    if (selectedBots.length < 2) {
+      toast.error('Please select at least two AI participants')
       return
     }
 
@@ -177,23 +166,21 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
       votes: 0
     }
 
-    const newMessages: DebateMessage[] = [introMessage]
-    setMessages(newMessages)
+    let currentMessages: DebateMessage[] = [introMessage]
+    setMessages(currentMessages)
 
     for (let round = 0; round < maxRounds; round++) {
+      if (!isDebating) break // Allow breaking the loop if user stops (implementation of stop not shown but good practice)
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
       for (const bot of activeBots) {
         setThinkingBot(bot.id)
-        await new Promise(resolve => setTimeout(resolve, 800))
-        
+        await new Promise(resolve => setTimeout(resolve, 800)) // Sim thinking time
         setThinkingBot(null)
+
         setTypingBot(bot.id)
-        
-        const response = await generateBotResponse(bot, topic, newMessages, round)
-        await new Promise(resolve => setTimeout(resolve, 1200))
-        
+        const response = await generateBotResponse(bot, topic, currentMessages, round)
         setTypingBot(null)
         
         const newMessage: DebateMessage = {
@@ -206,8 +193,9 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
           votes: 0
         }
 
-        newMessages.push(newMessage)
-        setMessages([...newMessages])
+        currentMessages = [...currentMessages, newMessage]
+        setMessages(currentMessages)
+        await new Promise(resolve => setTimeout(resolve, 1000)) // Reading time
       }
     }
 
@@ -221,20 +209,17 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
       votes: 0
     }
     
-    newMessages.push(conclusionMessage)
-    setMessages([...newMessages])
-
+    setMessages([...currentMessages, conclusionMessage])
     setIsDebating(false)
     toast.success('Debate completed!')
   }
 
   const handleVote = (messageId: string) => {
     if (votedMessages?.includes(messageId)) {
-      toast.error('You already voted for this message')
       return
     }
 
-    setMessages(prev => prev.map(msg => 
+    setMessages(msgs => msgs.map(msg => 
       msg.id === messageId ? { ...msg, votes: msg.votes + 1 } : msg
     ))
 
@@ -259,34 +244,31 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
       }
     })
     
-    return Array.from(stats.entries()).map(([id, data]) => ({
-      botId: id,
-      ...data
-    })).sort((a, b) => b.votes - a.votes)
+    return Array.from(stats.values()).sort((a, b) => b.votes - a.votes)
   }
 
   const botStats = getBotStats()
 
   return (
     <div className="space-y-6">
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-card border border-border">
-          <TabsTrigger value="debate" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="bg-card border border-border w-full justify-start">
+          <TabsTrigger value="debate" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
             <ChatsCircle size={18} className="mr-2" />
             Debate
           </TabsTrigger>
-          <TabsTrigger value="leaderboard" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="leaderboard" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
             <Trophy size={18} className="mr-2" />
             Leaderboard
           </TabsTrigger>
-          <TabsTrigger value="settings" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="settings" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
             <Gear size={18} className="mr-2" />
             Settings
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="debate" className="space-y-4">
-          <Card className="p-6 bg-card border-primary/30">
+        <TabsContent value="debate" className="space-y-4 mt-4">
+          <Card className="p-6 bg-card border-primary/20">
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-semibold text-foreground mb-2 block">Select Debate Topic</label>
@@ -320,7 +302,7 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
                   <Button
                     onClick={startDebate}
                     disabled={!debateTopic || (debateTopic === 'custom' && !customTopic.trim())}
-                    className="flex-1 bg-primary hover:bg-primary/90 glow-effect"
+                    className="flex-1 bg-primary hover:bg-primary/90"
                   >
                     <Play size={18} weight="fill" className="mr-2" />
                     Start Debate
@@ -335,7 +317,7 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
             </div>
           </Card>
 
-          <Card className="p-6 bg-card border-primary/30">
+          <Card className="p-6 bg-card border-primary/20">
             <ScrollArea className="h-[500px] pr-4" ref={scrollRef}>
               <div className="space-y-4">
                 {messages.length === 0 ? (
@@ -357,26 +339,27 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
                           </div>
                           <span className="font-semibold text-foreground">{msg.botName}</span>
                           {thinkingBot === msg.botId && (
-                            <span className="text-xs text-muted-foreground animate-pulse">thinking...</span>
+                            <span className="text-xs text-muted-foreground animate-pulse ml-2">thinking...</span>
                           )}
                           {typingBot === msg.botId && (
-                            <span className="text-xs text-muted-foreground animate-pulse">typing...</span>
+                            <span className="text-xs text-muted-foreground animate-pulse ml-2">typing...</span>
                           )}
                         </div>
+
                         {msg.botId !== 'system' && !isDebating && (
                           <Button
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
                             onClick={() => handleVote(msg.id)}
                             disabled={votedMessages?.includes(msg.id)}
-                            className="border-primary/30 hover:bg-primary/10"
+                            className="h-8 px-2 hover:bg-primary/10"
                           >
-                            <Trophy size={14} className="mr-1" weight={votedMessages?.includes(msg.id) ? 'fill' : 'regular'} />
+                            <ThumbsUp size={14} className="mr-1" weight={votedMessages?.includes(msg.id) ? 'fill' : 'regular'} />
                             {msg.votes}
                           </Button>
                         )}
                       </div>
-                      <p className="text-foreground/80 text-sm">{msg.content}</p>
+                      <p className="text-foreground/80 text-sm leading-relaxed">{msg.content}</p>
                     </div>
                   ))
                 )}
@@ -385,8 +368,8 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
           </Card>
         </TabsContent>
 
-        <TabsContent value="leaderboard" className="space-y-4">
-          <Card className="p-6 bg-card border-primary/30">
+        <TabsContent value="leaderboard" className="space-y-4 mt-4">
+          <Card className="p-6 bg-card border-primary/20">
             <h3 className="text-xl font-bold text-foreground mb-4">Debate Leaderboard</h3>
             {botStats.length === 0 ? (
               <div className="text-center py-16 text-muted-foreground">
@@ -397,7 +380,7 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
               <div className="space-y-3">
                 {botStats.map((stat, index) => (
                   <div
-                    key={stat.botId}
+                    key={stat.bot.id}
                     className="p-4 rounded-lg border border-border bg-card/50 flex items-center gap-4"
                     style={{ borderLeftColor: stat.bot.color, borderLeftWidth: '4px' }}
                   >
@@ -422,8 +405,8 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
           </Card>
         </TabsContent>
 
-        <TabsContent value="settings" className="space-y-4">
-          <Card className="p-6 bg-card border-primary/30">
+        <TabsContent value="settings" className="space-y-4 mt-4">
+          <Card className="p-6 bg-card border-primary/20">
             <h3 className="text-xl font-bold text-foreground mb-4">Debate Settings</h3>
             <div className="space-y-4">
               <div>
@@ -442,7 +425,7 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
                             setSelectedBots(selectedBots.filter(id => id !== bot.id))
                           }
                         }}
-                        className="w-4 h-4"
+                        className="w-4 h-4 rounded border-primary text-primary focus:ring-primary"
                       />
                       <label htmlFor={bot.id} className="flex items-center gap-3 flex-1 cursor-pointer">
                         <div style={{ color: bot.color }}>
@@ -464,3 +447,4 @@ Provide a thoughtful response (2-3 sentences) that advances the debate. Be speci
     </div>
   )
 }
+
