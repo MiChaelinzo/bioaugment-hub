@@ -1,54 +1,49 @@
 import { useState, useEffect, useRef } from 'react'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/texta
+import { Select, SelectContent, SelectItem, SelectT
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useKV } from '@github/spark/hooks'
-import {
+  ChatsC
   Play,
-  Pause,
+  Shield
   Trophy,
-  ChatsCircle,
+} from '@phosp
   Brain,
-  Flask,
+
   ShieldChevron,
-  Robot,
+  llm: (
   Gear
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { toast } from 'sonner'
 
-declare const spark: {
-  llmPrompt: (strings: TemplateStringsArray, ...values: any[]) => string
-  llm: (prompt: string, model?: string, jsonMode?: boolean) => Promise<string>
-}
-
-interface AIDebateTabProps {
-  augmentations: Augmentation[]
-}
-
-interface DebateMessage {
-  id: string
-  botId: string
-  botName: string
-  content: string
-  color: string
-  icon: React.ReactNode
-  votes: number
-}
-
-interface AIBot {
-  id: string
-  name: string
   role: string
-  expertise: string
   personality: string
-  color: string
-  icon: React.ReactNode
-  voiceSettings: { pitch: number; rate: number; voiceIndex: number }
-}
+ 
+
+const AI_BOTS: AIBot[] = 
+    id: 'sci
+    role: 'Neur
+    personality: 
+    icon: <Brain 
+  },
+    id: 'biohacker',
+    role: 'Bioh
+ 
+
+  },
+    id: 'eth
+    role: 'Bio
+    personalit
+    icon: <ShieldCh
+  },
+    id: 'transh
+    role: 'Transhumanis
+    personality: 'Visionary, advocates for aggressive enhancement',
+ 
 
 const AI_BOTS: AIBot[] = [
   {
@@ -91,7 +86,7 @@ const AI_BOTS: AIBot[] = [
     icon: <Robot size={20} weight="duotone" />,
     voiceSettings: { pitch: 1.1, rate: 1.05, voiceIndex: 4 }
   }
-]
+]     : 'No previous messages'
 
 export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [messages, setMessages] = useState<DebateMessage[]>([])
@@ -106,7 +101,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   const [activeTab, setActiveTab] = useState('debate')
   const [thinkingBot, setThinkingBot] = useState<string | null>(null)
   const [typingBot, setTypingBot] = useState<string | null>(null)
-
+${bot.role}, I believe this topic requires careful consideration.`
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -121,61 +116,21 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
       'Long-term implications of genetic modifications'
     ]
         
-    if (augmentations.length > 0) {
       topics.unshift(`Analysis of current augmentation stack`)
-    }
      
-    return topics
-  }
+    return topics: DebateMessage[] = [{
+   id: 'intro',
 
   const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
-    const context = previousMessages.length > 0 
+    const context = previousMessages.length > 0 cuss over ${maxRounds} rounds.`,
       ? previousMessages.slice(-4).map(m => `${m.botName}: ${m.content}`).join('\n\n')
       : 'No previous messages'
 
     const prompt = spark.llmPrompt`You are ${bot.name}, a ${bot.role}. ${bot.personality}.
 
-Debate Topic: ${topic}
+Debate Topic: ${topic}es)
 
 Context - Round ${round + 1} of ${maxRounds}:
-${context}
-
-Provide a focused 2-3 sentence response from your expert perspective.`
-
-    try {
-      const response = await spark.llm(prompt)
-      return response
-    } catch (error) {
-      return `As a ${bot.role}, I believe this topic requires careful consideration.`
-    }
-  }
-
-  const startDebate = async () => {
-    if (!debateTopic) {
-      toast.error('Please select a debate topic')
-      return
-    }
-
-    setIsDebating(true)
-    setMessages([])
-    setDebateRound(0)
-    toast.success('Debate starting...')
-
-    const topic = debateTopic === 'custom' ? customTopic : debateTopic
-
-    const newMessages: DebateMessage[] = [{
-      id: 'intro',
-      botId: 'system',
-      botName: 'Moderator',
-      content: `Topic: "${topic}". ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
-      color: 'oklch(0.75 0.15 195)',
-      icon: <ChatsCircle size={20} weight="duotone" />,
-      votes: 0
-    }]
-    
-    setMessages(newMessages)
-
-    for (let round = 0; round < maxRounds; round++) {
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
