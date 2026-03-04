@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   UsersThree, 
   PaperPlaneTilt, 
@@ -21,7 +22,8 @@ import {
   ArrowsClockwise,
   ThumbsUp,
   Trophy,
-  Crown
+  Crown,
+  Gear
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -105,7 +107,7 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   const [debateRound, setDebateRound] = useState(0)
   const maxRounds = 3
   const [votedMessages, setVotedMessages] = useKV<string[]>('debate-voted-messages', [])
-  const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [activeTab, setActiveTab] = useState('debate')
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -263,7 +265,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
     setDebateRound(0)
     setDebateTopic('')
     setCustomTopic('')
-    setShowLeaderboard(false)
+    setActiveTab('debate')
   }
 
   const toggleBot = (botId: string) => {
@@ -324,7 +326,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl h-[85vh] bg-card border-primary/30 flex flex-col p-0">
+      <DialogContent className="max-w-[95vw] w-[95vw] h-[92vh] bg-card border-primary/30 flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
           <DialogTitle className="text-3xl flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -339,364 +341,397 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden">
-          <div className="w-72 space-y-4 flex flex-col">
-            <Card className="p-4 bg-secondary/30 border-border">
-              <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Robot size={18} weight="duotone" />
-                Select AI Experts
-              </h3>
-              <div className="space-y-2">
-                {AI_BOTS.map(bot => (
-                  <div
-                    key={bot.id}
-                    onClick={() => !isDebating && toggleBot(bot.id)}
-                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                      selectedBots.includes(bot.id)
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card hover:border-primary/50'
-                    } ${isDebating ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <div style={{ color: bot.color }}>
-                        {bot.icon}
-                      </div>
-                      <div className="font-semibold text-sm text-foreground">{bot.name}</div>
-                    </div>
-                    <div className="text-xs text-muted-foreground">{bot.role}</div>
-                  </div>
-                ))}
-              </div>
-            </Card>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+          <div className="px-6 pt-4">
+            <TabsList className="bg-secondary/50 border border-border w-full justify-start">
+              <TabsTrigger value="debate" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <ChatsCircle size={18} className="mr-2" />
+                Debate
+              </TabsTrigger>
+              <TabsTrigger value="leaderboard" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Trophy size={18} className="mr-2" />
+                Leaderboard
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Gear size={18} className="mr-2" />
+                Settings
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-            {!showLeaderboard ? (
-              <Card className="p-4 bg-secondary/30 border-border flex-1">
+          <TabsContent value="debate" className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden mt-0">
+            <div className="w-80 space-y-4 flex flex-col py-4">
+              <Card className="p-4 bg-secondary/30 border-border flex-1 overflow-y-auto">
                 <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
-              <Select 
-                value={debateTopic} 
-                onValueChange={setDebateTopic}
-                disabled={isDebating}
-              >
-                <SelectTrigger className="bg-background border-input">
-                  <SelectValue placeholder="Choose topic..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {getDebateTopics().map((topic, idx) => (
-                    <SelectItem key={idx} value={topic}>
-                      {topic}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="custom">Custom Topic...</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {debateTopic === 'custom' && (
-                <Textarea
-                  value={customTopic}
-                  onChange={(e) => setCustomTopic(e.target.value)}
-                  placeholder="Enter your custom debate topic..."
-                  className="mt-3 bg-background border-input min-h-[80px]"
+                <Select 
+                  value={debateTopic} 
+                  onValueChange={setDebateTopic}
                   disabled={isDebating}
-                />
-              )}
+                >
+                  <SelectTrigger className="bg-background border-input">
+                    <SelectValue placeholder="Choose topic..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {getDebateTopics().map((topic, idx) => (
+                      <SelectItem key={idx} value={topic}>
+                        {topic}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="custom">Custom Topic...</SelectItem>
+                  </SelectContent>
+                </Select>
 
-              <div className="mt-4 space-y-2">
-                {!isDebating && messages.length === 0 && (
-                  <Button
-                    onClick={startDebate}
-                    className="w-full bg-primary hover:bg-primary/90 glow-effect"
-                    disabled={!debateTopic || (debateTopic === 'custom' && !customTopic)}
-                  >
-                    <Play size={18} weight="fill" className="mr-2" />
-                    Start Debate
-                  </Button>
+                {debateTopic === 'custom' && (
+                  <Textarea
+                    value={customTopic}
+                    onChange={(e) => setCustomTopic(e.target.value)}
+                    placeholder="Enter your custom debate topic..."
+                    className="mt-3 bg-background border-input min-h-[80px]"
+                    disabled={isDebating}
+                  />
                 )}
 
-                {isDebating && (
-                  <Button
-                    onClick={stopDebate}
-                    variant="destructive"
-                    className="w-full"
-                  >
-                    <Pause size={18} weight="fill" className="mr-2" />
-                    Stop Debate
-                  </Button>
-                )}
-
-                {!isDebating && messages.length > 0 && (
-                  <>
+                <div className="mt-4 space-y-2">
+                  {!isDebating && messages.length === 0 && (
                     <Button
                       onClick={startDebate}
                       className="w-full bg-primary hover:bg-primary/90 glow-effect"
                       disabled={!debateTopic || (debateTopic === 'custom' && !customTopic)}
                     >
                       <Play size={18} weight="fill" className="mr-2" />
-                      Start New Debate
+                      Start Debate
                     </Button>
+                  )}
+
+                  {isDebating && (
                     <Button
-                      onClick={resetDebate}
-                      variant="outline"
-                      className="w-full border-border"
+                      onClick={stopDebate}
+                      variant="destructive"
+                      className="w-full"
                     >
-                      <ArrowsClockwise size={18} weight="bold" className="mr-2" />
-                      Reset
+                      <Pause size={18} weight="fill" className="mr-2" />
+                      Stop Debate
                     </Button>
-                  </>
-                )}
-              </div>
+                  )}
 
-              {isDebating && (
-                <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/30">
-                  <div className="text-xs text-muted-foreground mb-1">Debate Progress</div>
-                  <div className="text-sm font-semibold text-primary">
-                    Round {debateRound + 1} of {maxRounds}
-                  </div>
-                  <div className="flex gap-1 mt-2">
-                    {Array.from({ length: maxRounds }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className={`h-1 flex-1 rounded-full ${
-                          idx <= debateRound ? 'bg-primary' : 'bg-border'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-              </Card>
-            ) : (
-              <Card className="p-4 bg-secondary/30 border-border flex-1">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <Trophy size={18} weight="duotone" className="text-accent" />
-                    Leaderboard
-                  </h3>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setShowLeaderboard(false)}
-                    className="h-8 px-2"
-                  >
-                    Back
-                  </Button>
-                </div>
-
-                <div className="space-y-3">
-                  {getBotStats().length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-8">
-                      No debate data yet
-                    </p>
-                  ) : (
-                    getBotStats().map((bot, index) => (
-                      <motion.div
-                        key={bot.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className="relative"
+                  {!isDebating && messages.length > 0 && (
+                    <>
+                      <Button
+                        onClick={startDebate}
+                        className="w-full bg-primary hover:bg-primary/90 glow-effect"
+                        disabled={!debateTopic || (debateTopic === 'custom' && !customTopic)}
                       >
-                        <div 
-                          className={`p-3 rounded-lg border transition-all ${
-                            index === 0 
-                              ? 'border-accent bg-accent/10 glow-accent' 
-                              : 'border-border bg-card'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-background/50 font-bold text-foreground">
-                              {index === 0 ? (
-                                <Crown size={18} weight="fill" className="text-accent" />
-                              ) : (
-                                <span className="text-sm">{index + 1}</span>
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-sm text-foreground truncate">
-                                {bot.name}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {bot.role}
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div className="flex items-center gap-1 text-primary">
-                                <ThumbsUp size={14} weight="fill" />
-                                <span className="font-bold text-lg font-mono">{bot.votes}</span>
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {bot.messages} args
-                              </div>
-                            </div>
-                          </div>
-                          {index === 0 && bot.votes > 0 && (
-                            <div className="mt-2 pt-2 border-t border-accent/30">
-                              <p className="text-xs text-accent font-medium">
-                                🏆 Most Convincing Expert
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </motion.div>
-                    ))
+                        <Play size={18} weight="fill" className="mr-2" />
+                        Start New Debate
+                      </Button>
+                      <Button
+                        onClick={resetDebate}
+                        variant="outline"
+                        className="w-full border-border"
+                      >
+                        <ArrowsClockwise size={18} weight="bold" className="mr-2" />
+                        Reset
+                      </Button>
+                    </>
                   )}
                 </div>
 
-                {!isDebating && messages.length > 0 && getBotStats().length > 0 && (
+                {isDebating && (
                   <div className="mt-4 p-3 bg-primary/10 rounded-lg border border-primary/30">
-                    <div className="text-xs text-muted-foreground mb-1">Total Votes Cast</div>
-                    <div className="text-xl font-bold text-primary font-mono">
-                      {messages.reduce((sum, msg) => sum + msg.votes, 0)}
+                    <div className="text-xs text-muted-foreground mb-1">Debate Progress</div>
+                    <div className="text-sm font-semibold text-primary">
+                      Round {debateRound + 1} of {maxRounds}
+                    </div>
+                    <div className="flex gap-1 mt-2">
+                      {Array.from({ length: maxRounds }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className={`h-1 flex-1 rounded-full ${
+                            idx <= debateRound ? 'bg-primary' : 'bg-border'
+                          }`}
+                        />
+                      ))}
                     </div>
                   </div>
                 )}
               </Card>
-            )}
-
-            {!isDebating && messages.length > 0 && (
-              <Button
-                onClick={() => setShowLeaderboard(!showLeaderboard)}
-                variant="outline"
-                className="border-accent/30 hover:bg-accent/10 hover:border-accent"
-              >
-                <Trophy size={18} weight="duotone" className="mr-2" />
-                {showLeaderboard ? 'Hide' : 'Show'} Leaderboard
-              </Button>
-            )}
-          </div>
-
-          <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-border">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <ChatsCircle size={18} weight="duotone" />
-                Debate Discussion
-                {messages.length > 0 && (
-                  <Badge variant="outline" className="ml-auto">
-                    {messages.length} messages
-                  </Badge>
-                )}
-              </h3>
             </div>
 
-            <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-              {messages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center py-16">
-                  <UsersThree size={64} className="text-primary/50 mb-4" weight="duotone" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">No Active Debate</h3>
-                  <p className="text-sm text-muted-foreground max-w-md">
-                    Select AI experts, choose a debate topic, and start the discussion to see multiple perspectives on augmentation strategies.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <AnimatePresence mode="popLayout">
-                    {messages.map((message) => (
-                      <motion.div
-                        key={message.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <Card 
-                          className={`p-4 border ${
-                            message.botId === 'system' 
-                              ? 'bg-muted/30 border-border' 
-                              : 'bg-card border-border hover:border-primary/30'
-                          } transition-colors`}
-                          style={message.botId !== 'system' ? {
-                            borderLeftWidth: '3px',
-                            borderLeftColor: message.color
-                          } : {}}
+            <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden my-4">
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <ChatsCircle size={18} weight="duotone" />
+                  Debate Discussion
+                  {messages.length > 0 && (
+                    <Badge variant="outline" className="ml-auto">
+                      {messages.length} messages
+                    </Badge>
+                  )}
+                </h3>
+              </div>
+
+              <ScrollArea className="flex-1 p-4">
+                {messages.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center py-16">
+                    <UsersThree size={64} className="text-primary/50 mb-4" weight="duotone" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">No Active Debate</h3>
+                    <p className="text-sm text-muted-foreground max-w-md">
+                      Select a debate topic and click "Start Debate" to see AI experts discuss augmentation strategies.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <AnimatePresence mode="popLayout">
+                      {messages.map((message) => (
+                        <motion.div
+                          key={message.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -20 }}
+                          transition={{ duration: 0.3 }}
                         >
-                          <div className="flex items-start gap-3">
-                            <div 
-                              className={`p-2 rounded-lg ${
-                                message.botId === 'system' 
-                                  ? 'bg-muted text-muted-foreground' 
-                                  : 'bg-primary/10'
-                              }`}
-                              style={message.botId !== 'system' ? { color: message.color } : {}}
-                            >
-                              {message.icon}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="font-semibold text-foreground">
-                                  {message.botName}
-                                </span>
-                                <Badge 
-                                  variant="outline" 
-                                  className="text-xs"
-                                  style={message.botId !== 'system' ? { 
-                                    borderColor: message.color,
-                                    color: message.color 
-                                  } : {}}
-                                >
-                                  {message.botRole}
-                                </Badge>
-                                <span className="text-xs text-muted-foreground ml-auto">
-                                  {new Date(message.timestamp).toLocaleTimeString()}
-                                </span>
+                          <Card 
+                            className={`p-4 border ${
+                              message.botId === 'system' 
+                                ? 'bg-muted/30 border-border' 
+                                : 'bg-card border-border hover:border-primary/30'
+                            } transition-colors`}
+                            style={message.botId !== 'system' ? {
+                              borderLeftWidth: '3px',
+                              borderLeftColor: message.color
+                            } : {}}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div 
+                                className={`p-2 rounded-lg ${
+                                  message.botId === 'system' 
+                                    ? 'bg-muted text-muted-foreground' 
+                                    : 'bg-primary/10'
+                                }`}
+                                style={message.botId !== 'system' ? { color: message.color } : {}}
+                              >
+                                {message.icon}
                               </div>
-                              <p className="text-sm text-foreground/90 leading-relaxed">
-                                {message.content}
-                              </p>
-                              
-                              {message.botId !== 'system' && (
-                                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border">
-                                  <Button
-                                    size="sm"
-                                    variant={hasVoted(message.id) ? "default" : "outline"}
-                                    onClick={() => handleVote(message.id)}
-                                    disabled={hasVoted(message.id) || isDebating}
-                                    className={`h-8 ${
-                                      hasVoted(message.id) 
-                                        ? 'bg-primary hover:bg-primary/90' 
-                                        : 'border-primary/30 hover:bg-primary/10 hover:border-primary'
-                                    }`}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="font-semibold text-foreground">
+                                    {message.botName}
+                                  </span>
+                                  <Badge 
+                                    variant="outline" 
+                                    className="text-xs"
+                                    style={message.botId !== 'system' ? { 
+                                      borderColor: message.color,
+                                      color: message.color 
+                                    } : {}}
                                   >
-                                    <ThumbsUp 
-                                      size={14} 
-                                      weight={hasVoted(message.id) ? "fill" : "regular"} 
-                                      className="mr-1.5" 
-                                    />
-                                    {hasVoted(message.id) ? 'Voted' : 'Vote'}
-                                  </Button>
-                                  {message.votes > 0 && (
-                                    <div className="flex items-center gap-1.5 text-primary">
-                                      <ThumbsUp size={14} weight="fill" />
-                                      <span className="font-bold font-mono text-sm">
-                                        {message.votes}
-                                      </span>
-                                      <span className="text-xs text-muted-foreground">
-                                        {message.votes === 1 ? 'vote' : 'votes'}
-                                      </span>
-                                    </div>
-                                  )}
+                                    {message.botRole}
+                                  </Badge>
+                                  <span className="text-xs text-muted-foreground ml-auto">
+                                    {new Date(message.timestamp).toLocaleTimeString()}
+                                  </span>
                                 </div>
-                              )}
+                                <p className="text-sm text-foreground/90 leading-relaxed">
+                                  {message.content}
+                                </p>
+                                
+                                {message.botId !== 'system' && (
+                                  <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border">
+                                    <Button
+                                      size="sm"
+                                      variant={hasVoted(message.id) ? "default" : "outline"}
+                                      onClick={() => handleVote(message.id)}
+                                      disabled={hasVoted(message.id) || isDebating}
+                                      className={`h-8 ${
+                                        hasVoted(message.id) 
+                                          ? 'bg-primary hover:bg-primary/90' 
+                                          : 'border-primary/30 hover:bg-primary/10 hover:border-primary'
+                                      }`}
+                                    >
+                                      <ThumbsUp 
+                                        size={14} 
+                                        weight={hasVoted(message.id) ? "fill" : "regular"} 
+                                        className="mr-1.5" 
+                                      />
+                                      {hasVoted(message.id) ? 'Voted' : 'Vote'}
+                                    </Button>
+                                    {message.votes > 0 && (
+                                      <div className="flex items-center gap-1.5 text-primary">
+                                        <ThumbsUp size={14} weight="fill" />
+                                        <span className="font-bold font-mono text-sm">
+                                          {message.votes}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">
+                                          {message.votes === 1 ? 'vote' : 'votes'}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </Card>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                    
+                    {isDebating && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="flex items-center justify-center gap-2 text-primary py-4"
+                      >
+                        <Robot size={20} className="animate-pulse" weight="duotone" />
+                        <span className="text-sm font-medium">AI experts are discussing...</span>
+                      </motion.div>
+                    )}
+                  </div>
+                )}
+              </ScrollArea>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="leaderboard" className="flex-1 px-6 py-4 overflow-hidden">
+            <Card className="p-6 bg-secondary/30 border-border h-full overflow-y-auto">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-2xl font-semibold text-foreground flex items-center gap-2">
+                  <Trophy size={24} weight="duotone" className="text-accent" />
+                  Leaderboard
+                </h3>
+              </div>
+
+              <div className="space-y-3 max-w-3xl">
+                {getBotStats().length === 0 ? (
+                  <div className="text-center py-16">
+                    <Trophy size={64} className="text-muted-foreground/50 mb-4 mx-auto" weight="duotone" />
+                    <p className="text-lg text-muted-foreground">No debate data yet</p>
+                    <p className="text-sm text-muted-foreground/70 mt-2">Start a debate and vote to see the leaderboard</p>
+                  </div>
+                ) : (
+                  getBotStats().map((bot, index) => (
+                    <motion.div
+                      key={bot.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="relative"
+                    >
+                      <div 
+                        className={`p-4 rounded-lg border transition-all ${
+                          index === 0 
+                            ? 'border-accent bg-accent/10 glow-accent' 
+                            : 'border-border bg-card'
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-center w-12 h-12 rounded-full bg-background/50 font-bold text-foreground text-lg">
+                            {index === 0 ? (
+                              <Crown size={24} weight="fill" className="text-accent" />
+                            ) : (
+                              <span>{index + 1}</span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="font-semibold text-lg text-foreground truncate">
+                              {bot.name}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {bot.role}
                             </div>
                           </div>
-                        </Card>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                  
-                  {isDebating && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="flex items-center justify-center gap-2 text-primary py-4"
-                    >
-                      <Robot size={20} className="animate-pulse" weight="duotone" />
-                      <span className="text-sm font-medium">AI experts are discussing...</span>
+                          <div className="text-right">
+                            <div className="flex items-center gap-2 text-primary">
+                              <ThumbsUp size={18} weight="fill" />
+                              <span className="font-bold text-2xl font-mono">{bot.votes}</span>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {bot.messages} arguments
+                            </div>
+                          </div>
+                        </div>
+                        {index === 0 && bot.votes > 0 && (
+                          <div className="mt-3 pt-3 border-t border-accent/30">
+                            <p className="text-sm text-accent font-medium">
+                              🏆 Most Convincing Expert
+                            </p>
+                          </div>
+                        )}
+                      </div>
                     </motion.div>
-                  )}
+                  ))
+                )}
+              </div>
+
+              {!isDebating && messages.length > 0 && getBotStats().length > 0 && (
+                <div className="mt-6 p-4 bg-primary/10 rounded-lg border border-primary/30 max-w-3xl">
+                  <div className="text-sm text-muted-foreground mb-1">Total Votes Cast</div>
+                  <div className="text-3xl font-bold text-primary font-mono">
+                    {messages.reduce((sum, msg) => sum + msg.votes, 0)}
+                  </div>
                 </div>
               )}
-            </ScrollArea>
-          </Card>
-        </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="settings" className="flex-1 px-6 py-4 overflow-hidden">
+            <Card className="p-6 bg-secondary/30 border-border h-full overflow-y-auto">
+              <h3 className="text-2xl font-semibold text-foreground mb-6 flex items-center gap-2">
+                <Gear size={24} weight="duotone" />
+                Debate Settings
+              </h3>
+
+              <div className="space-y-6 max-w-2xl">
+                <div>
+                  <h4 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Robot size={20} weight="duotone" />
+                    Select AI Experts
+                  </h4>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Choose which AI experts will participate in the debate
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {AI_BOTS.map(bot => (
+                      <div
+                        key={bot.id}
+                        onClick={() => !isDebating && toggleBot(bot.id)}
+                        className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                          selectedBots.includes(bot.id)
+                            ? 'border-primary bg-primary/10'
+                            : 'border-border bg-card hover:border-primary/50'
+                        } ${isDebating ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      >
+                        <div className="flex items-center gap-3 mb-2">
+                          <div style={{ color: bot.color }}>
+                            {bot.icon}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-foreground">{bot.name}</div>
+                            <div className="text-xs text-muted-foreground">{bot.role}</div>
+                          </div>
+                        </div>
+                        <p className="text-xs text-foreground/70">{bot.expertise}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-lg font-semibold text-foreground mb-3">Debate Info</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                      <div className="text-sm text-muted-foreground mb-1">Selected Experts</div>
+                      <div className="text-2xl font-bold text-primary font-mono">{selectedBots.length}</div>
+                    </div>
+                    <div className="p-4 bg-secondary/50 rounded-lg border border-border">
+                      <div className="text-sm text-muted-foreground mb-1">Debate Rounds</div>
+                      <div className="text-2xl font-bold text-primary font-mono">{maxRounds}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   )
