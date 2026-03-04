@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { HeartRateMonitor } from '@/components/HeartRateMonitor'
 import { SleepQualityTracker } from '@/components/SleepQualityTracker'
 import { DeviceIntegration } from '@/components/DeviceIntegration'
+import { SpO2Monitor } from '@/components/SpO2Monitor'
 
 interface BiometricsDashboardProps {
   augmentations: Augmentation[]
@@ -571,6 +572,7 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
             Devices
           </TabsTrigger>
           <TabsTrigger value="heart-rate">Heart Rate</TabsTrigger>
+          <TabsTrigger value="spo2">Blood Oxygen</TabsTrigger>
           <TabsTrigger value="sleep">Sleep Quality</TabsTrigger>
           <TabsTrigger value="readings">Readings</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
@@ -585,6 +587,10 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
 
         <TabsContent value="heart-rate" className="space-y-4">
           <HeartRateMonitor />
+        </TabsContent>
+
+        <TabsContent value="spo2" className="space-y-4">
+          <SpO2Monitor />
         </TabsContent>
 
         <TabsContent value="sleep" className="space-y-4">
