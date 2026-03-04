@@ -632,8 +632,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[95vw] w-[95vw] h-[92vh] bg-card border-primary/30 flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
+      <DialogContent className="max-w-[98vw] w-[98vw] h-[95vh] bg-card border-primary/30 flex flex-col p-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border shrink-0">
           <DialogTitle className="text-3xl flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <UsersThree size={32} weight="duotone" />
@@ -647,8 +647,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
           </DialogTitle>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-6 pt-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden min-h-0">
+          <div className="px-6 pt-4 shrink-0">
             <TabsList className="bg-secondary/50 border border-border w-full justify-start">
               <TabsTrigger value="debate" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <ChatsCircle size={18} className="mr-2" />
@@ -685,10 +685,10 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
             </TabsList>
           </div>
 
-          <TabsContent value="debate" className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden mt-0">
-            <div className="w-80 space-y-4 flex flex-col py-4">
-              <Card className="p-4 bg-secondary/30 border-border overflow-y-auto">
-                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+          <TabsContent value="debate" className="flex-1 flex gap-4 px-6 pb-6 overflow-hidden mt-0 min-h-0">
+            <div className="w-80 space-y-4 flex flex-col py-4 shrink-0">
+              <Card className="p-4 bg-secondary/30 border-border max-h-[40%] overflow-y-auto">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2 sticky top-0 bg-secondary/30 pb-2">
                   <Robot size={18} weight="duotone" />
                   AI Experts
                 </h3>
@@ -828,8 +828,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 </div>
               </Card>
 
-              <Card className="p-4 bg-secondary/30 border-border flex-1 overflow-y-auto">
-                <h3 className="text-sm font-semibold text-foreground mb-3">Debate Topic</h3>
+              <Card className="p-4 bg-secondary/30 border-border flex-1 overflow-y-auto min-h-0">
+                <h3 className="text-sm font-semibold text-foreground mb-3 sticky top-0 bg-secondary/30 pb-2">Debate Topic</h3>
                 <Select 
                   value={debateTopic} 
                   onValueChange={setDebateTopic}
@@ -924,8 +924,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
               </Card>
             </div>
 
-            <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden my-4">
-              <div className="p-4 border-b border-border">
+            <Card className="flex-1 bg-secondary/30 border-border flex flex-col overflow-hidden my-4 min-h-0">
+              <div className="p-4 border-b border-border shrink-0">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <ChatsCircle size={18} weight="duotone" />
                   Debate Discussion
@@ -937,7 +937,8 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 </h3>
               </div>
 
-              <ScrollArea className="flex-1 p-4">
+              <ScrollArea className="flex-1 min-h-0">
+                <div className="p-4">
                 {messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center py-16">
                     <UsersThree size={64} className="text-primary/50 mb-4" weight="duotone" />
@@ -1143,9 +1144,10 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                     )}
                   </div>
                 )}
+                </div>
               </ScrollArea>
 
-              <div className="p-4 border-t border-border bg-card/50">
+              <div className="p-4 border-t border-border bg-card/50 shrink-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between mb-2">
                     <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -1234,8 +1236,9 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
             </Card>
           </TabsContent>
 
-          <TabsContent value="leaderboard" className="flex-1 px-6 py-4 overflow-hidden">
-            <Card className="p-6 bg-secondary/30 border-border h-full overflow-y-auto">
+          <TabsContent value="leaderboard" className="flex-1 px-6 py-4 overflow-hidden min-h-0">
+            <ScrollArea className="h-full">
+            <Card className="p-6 bg-secondary/30 border-border">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-2xl font-semibold text-foreground flex items-center gap-2">
                   <Trophy size={24} weight="duotone" className="text-accent" />
@@ -1353,10 +1356,12 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 </div>
               )}
             </Card>
+            </ScrollArea>
           </TabsContent>
 
-          <TabsContent value="settings" className="flex-1 px-6 py-4 overflow-hidden">
-            <Card className="p-6 bg-secondary/30 border-border h-full overflow-y-auto">
+          <TabsContent value="settings" className="flex-1 px-6 py-4 overflow-hidden min-h-0">
+            <ScrollArea className="h-full">
+            <Card className="p-6 bg-secondary/30 border-border">
               <h3 className="text-2xl font-semibold text-foreground mb-6 flex items-center gap-2">
                 <Gear size={24} weight="duotone" />
                 Debate Settings
@@ -1674,6 +1679,7 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                 </div>
               </div>
             </Card>
+            </ScrollArea>
           </TabsContent>
         </Tabs>
       </DialogContent>
