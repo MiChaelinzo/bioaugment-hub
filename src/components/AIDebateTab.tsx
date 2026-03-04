@@ -101,7 +101,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
   }, [messages, thinkingBot, typingBot])
 
   const getDebateTopics = () => {
-    const topics =[
+    const topics = [
       'Optimal nootropic stack for cognitive enhancement',
       'Safety vs effectiveness in neural augmentations',
       'Pharmaceutical vs cybernetic enhancement approaches',
@@ -115,29 +115,30 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     return topics
   }
 
+  const generateBotResponse = async (bot: AIBot, topic: string, previousMessages: DebateMessage[], round: number): Promise<string> => {
     const context = previousMessages.length > 0
+      ? previousMessages.map(msg => `${msg.botName}: ${msg.content}`).join('\n')
       : 'No previous messages.'
-    const promptText = `You are
+    
+    const promptText = `You are ${bot.name}, a ${bot.role} with expertise in ${bot.expertise}. Your personality: ${bot.personality}.
 
-    
-    
-    Provide a thoug
+Debate Topic: "${topic}"
+Round: ${round + 1} of ${maxRounds}
+
+Previous discussion:
+${context}
+
+Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
+
     try {
-    
-      console.error('
-    }
-
-    Provide a thoughtful response (2-3 sentences) that advances the debate. Be specific, reference the topic, and engage with previous points if applicable. Consider both benefits and risks.`
-
-    try {
-      const response = await window.spark.llm(prompt, 'gpt-4o-mini', false)
+      const response = await invokeNova(promptText, false)
       return response || `As ${bot.role}, I believe this topic requires careful consideration.`
     } catch (error) {
       console.error('Error generating bot response:', error)
       return `As ${bot.role}, I am analyzing the data.`
     }
-  } if (selectedBots.length < 2) {
-      toast.error('Please select at least two AI participants')
+  }
+
   const startDebate = async () => {
     const topic = debateTopic === 'custom' ? customTopic : debateTopic
     
@@ -149,22 +150,31 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     if (selectedBots.length < 2) {
       toast.error('Please select at least two AI participants')
       return
-      content: `Welcome to the AI Debate: "${topic}". Our ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
+    }
 
     setIsDebating(true)
     setMessages([])
     setDebateRound(0)
 
     const introMessage: DebateMessage = {
+      id: 'intro',
+      botId: 'system',
+      botName: 'Moderator',
+      content: `Welcome to the AI Debate: "${topic}". Our ${selectedBots.length} experts will discuss over ${maxRounds} rounds.`,
+      color: 'oklch(0.75 0.15 195)',
+      icon: <ChatsCircle size={20} weight="duotone" />,
+      votes: 0
+    }
+
+    let currentMessages = [introMessage]
     setMessages(currentMessages)
 
     for (let round = 0; round < maxRounds; round++) {
-      if (!isDebating) break 
       setDebateRound(round)
       const activeBots = AI_BOTS.filter(bot => selectedBots.includes(bot.id))
       
-    } for (const bot of activeBots) {
-
+      for (const bot of activeBots) {
+        setThinkingBot(bot.id)
         await new Promise(resolve => setTimeout(resolve, 800)) 
         setThinkingBot(null)
 
@@ -211,8 +221,7 @@ export function AIDebateTab({ augmentations }: AIDebateTabProps) {
     setMessages(msgs => msgs.map(msg => 
       msg.id === messageId ? { ...msg, votes: msg.votes + 1 } : msg
     ))
-  }
-    setVotedMessages(current =>[...(current || []), messageId])
+    setVotedMessages(current => [...(current || []), messageId])
     toast.success('Vote recorded!')
   }
 
