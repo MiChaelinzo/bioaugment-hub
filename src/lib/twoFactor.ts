@@ -67,12 +67,10 @@ export async function verifyTOTP(token: string, secret: string): Promise<boolean
   const timeStep = 30
   const t = Math.floor(Date.now() / 1000 / timeStep)
   
-  // We check the current time step as well as the immediate past and future for tolerance
   for (let i = -1; i <= 1; i++) {
     const step = t + i
     const message = new Uint8Array(8)
     
-    // Convert current step to 64-bit big-endian integer
     let tempStep = step
     for (let j = 7; j >= 0; j--) {
       message[j] = tempStep & 0xff
@@ -96,4 +94,18 @@ export async function verifyTOTP(token: string, secret: string): Promise<boolean
   return false
 }
 
-
+export function verifyBackupCode(code: string, backupCodes: string[]): { valid: boolean; remainingCodes: string[] } {
+  const normalizedCode = code.trim().toLowerCase()
+  const normalizedBackupCodes = backupCodes.map(c => c.toLowerCase())
+  
+  const index = normalizedBackupCodes.indexOf(normalizedCode)
+  
+  if (index === -1) {
+    return { valid: false, remainingCodes: backupCodes }
+  }
+  
+  const remainingCodes = [...backupCodes]
+  remainingCodes.splice(index, 1)
+  
+  return { valid: true, remainingCodes }
+}

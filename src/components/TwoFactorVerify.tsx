@@ -41,7 +41,7 @@ export function TwoFactorVerify({
 
     try {
       if (useBackupCode) {
-        const result = verifyBackupCode(backupCodes, verificationCode)
+        const result = verifyBackupCode(verificationCode, backupCodes)
         
         if (result.valid) {
           onBackupCodeUsed(result.remainingCodes)
@@ -57,7 +57,7 @@ export function TwoFactorVerify({
           return
         }
 
-        const isValid = await verifyTOTP(secret, verificationCode)
+        const isValid = await verifyTOTP(verificationCode, secret)
         
         if (isValid) {
           onSuccess()

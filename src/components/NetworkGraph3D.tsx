@@ -41,7 +41,7 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   const nodesRef = useRef<Node3D[]>([])
   const linksRef = useRef<Link3D[]>([])
-  const raycasterRef = useRef<THREE.Raycaster>(new THREE.Raycaster())
+  const raycasterRef = useRef<THREE.Raycaster | null>(null)
   const mouseRef = useRef<THREE.Vector2>(new THREE.Vector2())
   const animationFrameRef = useRef<number>()
   
@@ -168,6 +168,8 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
     })
     const particles = new THREE.Points(particleGeometry, particleMaterial)
     scene.add(particles)
+
+    raycasterRef.current = new THREE.Raycaster()
   }, [])
 
   const buildGraph = useCallback(() => {
@@ -397,7 +399,7 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
   }, [isRotating, updatePhysics])
 
   const handleMouseClick = useCallback((event: MouseEvent) => {
-    if (!containerRef.current || !cameraRef.current || !sceneRef.current) return
+    if (!containerRef.current || !cameraRef.current || !sceneRef.current || !raycasterRef.current) return
 
     const rect = containerRef.current.getBoundingClientRect()
     mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -421,7 +423,7 @@ export function NetworkGraph3D({ augmentations, conflictMap, onNodeClick }: Netw
   }, [onNodeClick])
 
   const handleMouseMove = useCallback((event: MouseEvent) => {
-    if (!containerRef.current || !cameraRef.current || !sceneRef.current) return
+    if (!containerRef.current || !cameraRef.current || !sceneRef.current || !raycasterRef.current) return
 
     const rect = containerRef.current.getBoundingClientRect()
     mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
