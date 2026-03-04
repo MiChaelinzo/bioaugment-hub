@@ -15,6 +15,8 @@ import { BiometricReading, BiometricDevice, BiometricType, BiometricGoal, Biomet
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { HeartRateMonitor } from '@/components/HeartRateMonitor'
+import { SleepQualityTracker } from '@/components/SleepQualityTracker'
 
 interface BiometricsDashboardProps {
   augmentations: Augmentation[]
@@ -495,9 +497,19 @@ export function BiometricsDashboard({ augmentations }: BiometricsDashboardProps)
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="bg-card border border-border">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="heart-rate">Heart Rate</TabsTrigger>
+          <TabsTrigger value="sleep">Sleep Quality</TabsTrigger>
           <TabsTrigger value="readings">Readings</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="heart-rate" className="space-y-4">
+          <HeartRateMonitor />
+        </TabsContent>
+
+        <TabsContent value="sleep" className="space-y-4">
+          <SleepQualityTracker />
+        </TabsContent>
 
         <TabsContent value="overview" className="space-y-4">
           {summaries.length === 0 ? (
