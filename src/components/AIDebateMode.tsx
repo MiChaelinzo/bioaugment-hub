@@ -32,7 +32,10 @@ import {
   ChatCenteredDots,
   SpeakerHigh,
   SpeakerSlash,
-  SpeakerSimpleHigh
+  SpeakerSimpleHigh,
+  Microphone,
+  MicrophoneSlash,
+  User
 } from '@phosphor-icons/react'
 import { Augmentation } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -151,6 +154,10 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
   const currentUtterance = useRef<SpeechSynthesisUtterance | null>(null)
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isListening, setIsListening] = useState(false)
+  const [userInput, setUserInput] = useState('')
+  const [interimTranscript, setInterimTranscript] = useState('')
+  const recognitionRef = useRef<any>(null)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -180,8 +187,153 @@ export function AIDebateMode({ isOpen, onClose, augmentations }: AIDebateModePro
   useEffect(() => {
     if (!isOpen) {
       stopSpeaking()
+      stopListening()
     }
   }, [isOpen])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    
+    if (!SpeechRecognition) {
+      console.warn('Speech recognition not supported in this browser')
+      return
+    }
+
+    const recognition = new SpeechRecognition()
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.lang = 'en-US'
+
+    recognition.onresult = (event: any) => {
+      let interim = ''
+      let final = ''
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript
+        if (event.results[i].isFinal) {
+          final += transcript + ' '
+        } else {
+          interim += transcript
+        }
+      }
+
+      if (final) {
+        setUserInput(prev => prev + final)
+        setInterimTranscript('')
+      } else {
+        setInterimTranscript(interim)
+      }
+    }
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error)
+      if (event.error === 'no-speech') {
+        toast.error('No speech detected. Please try again.')
+      } else if (event.error === 'not-allowed') {
+        toast.error('Microphone access denied. Please enable microphone permissions.')
+      } else {
+        toast.error('Speech recognition error. Please try again.')
+      }
+      setIsListening(false)
+    }
+
+    recognition.onend = () => {
+      if (isListening) {
+        try {
+          recognition.start()
+        } catch (error) {
+          setIsListening(false)
+        }
+      }
+    }
+
+    recognitionRef.current = recognition
+
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop()
+        } catch (error) {
+          console.error('Error stopping recognition:', error)
+        }
+      }
+    }
+  }, [isListening])
+
+  const startListening = () => {
+    if (!recognitionRef.current) {
+      toast.error('Speech recognition not supported in this browser')
+      return
+    }
+
+    try {
+      setIsListening(true)
+      recognitionRef.current.start()
+      toast.success('Listening... Speak your contribution to the debate')
+    } catch (error) {
+      console.error('Error starting recognition:', error)
+      setIsListening(false)
+      toast.error('Failed to start microphone. Please try again.')
+    }
+  }
+
+  const stopListening = () => {
+    if (recognitionRef.current && isListening) {
+      try {
+        recognitionRef.current.stop()
+        setIsListening(false)
+        setInterimTranscript('')
+        toast.info('Stopped listening')
+      } catch (error) {
+        console.error('Error stopping recognition:', error)
+      }
+    }
+  }
+
+  const toggleListening = () => {
+    if (isListening) {
+      stopListening()
+    } else {
+      startListening()
+    }
+  }
+
+  const submitUserContribution = async () => {
+    if (!userInput.trim()) {
+      toast.error('Please type or speak your contribution first')
+      return
+    }
+
+    if (isDebating) {
+      toast.error('Cannot add contributions while debate is in progress')
+      return
+    }
+
+    const userMessage: DebateMessage = {
+      id: `user-${Date.now()}`,
+      botId: 'user',
+      botName: 'You',
+      botRole: 'Participant',
+      content: userInput.trim(),
+      timestamp: new Date().toISOString(),
+      color: 'oklch(0.80 0.20 150)',
+      icon: <User size={20} weight="duotone" />,
+      votes: 0
+    }
+
+    setMessages(prev => [...prev, userMessage])
+    setUserInput('')
+    stopListening()
+    toast.success('Your contribution has been added!')
+  }
+
+  const clearUserInput = () => {
+    setUserInput('')
+    setInterimTranscript('')
+    stopListening()
+  }
 
   const speak = (text: string, bot: AIBot) => {
     if (!voiceEnabled || typeof window === 'undefined' || !window.speechSynthesis) {
@@ -809,9 +961,14 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                             className={`p-4 border ${
                               message.botId === 'system' 
                                 ? 'bg-muted/30 border-border' 
+                                : message.botId === 'user'
+                                ? 'bg-accent/10 border-accent/50'
                                 : 'bg-card border-border hover:border-primary/30'
                             } transition-all duration-300 relative overflow-hidden`}
-                            style={message.botId !== 'system' ? {
+                            style={message.botId !== 'system' && message.botId !== 'user' ? {
+                              borderLeftWidth: '3px',
+                              borderLeftColor: message.color
+                            } : message.botId === 'user' ? {
                               borderLeftWidth: '3px',
                               borderLeftColor: message.color
                             } : {}}
@@ -987,6 +1144,93 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                   </div>
                 )}
               </ScrollArea>
+
+              <div className="p-4 border-t border-border bg-card/50">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+                      <User size={16} weight="duotone" />
+                      Your Contribution
+                    </Label>
+                    {isListening && (
+                      <motion.div
+                        className="flex items-center gap-2 text-accent"
+                        animate={{ opacity: [0.5, 1, 0.5] }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                      >
+                        <Microphone size={16} weight="fill" />
+                        <span className="text-xs font-medium">Listening...</span>
+                      </motion.div>
+                    )}
+                  </div>
+                  
+                  <div className="relative">
+                    <Textarea
+                      value={userInput + (interimTranscript ? ' ' + interimTranscript : '')}
+                      onChange={(e) => setUserInput(e.target.value)}
+                      placeholder="Type or speak your contribution to the debate..."
+                      className="bg-background border-input min-h-[100px] pr-12"
+                      disabled={isDebating}
+                    />
+                    {interimTranscript && (
+                      <div className="absolute bottom-3 left-3 text-xs text-muted-foreground italic">
+                        {interimTranscript}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={toggleListening}
+                      variant={isListening ? "default" : "outline"}
+                      className={`flex-1 ${
+                        isListening 
+                          ? 'bg-accent hover:bg-accent/90 glow-accent' 
+                          : 'border-primary/30 hover:bg-primary/10'
+                      }`}
+                      disabled={isDebating}
+                    >
+                      {isListening ? (
+                        <>
+                          <MicrophoneSlash size={18} weight="fill" className="mr-2" />
+                          Stop Recording
+                        </>
+                      ) : (
+                        <>
+                          <Microphone size={18} weight="fill" className="mr-2" />
+                          Start Recording
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      onClick={submitUserContribution}
+                      disabled={!userInput.trim() || isDebating}
+                      className="bg-primary hover:bg-primary/90 glow-effect"
+                    >
+                      <PaperPlaneTilt size={18} weight="fill" className="mr-2" />
+                      Submit
+                    </Button>
+                    {userInput && (
+                      <Button
+                        onClick={clearUserInput}
+                        variant="outline"
+                        className="border-destructive/30 hover:bg-destructive/10 text-destructive"
+                        disabled={isDebating}
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+
+                  {messages.length === 0 && (
+                    <div className="p-3 bg-primary/10 rounded-lg border border-primary/30">
+                      <p className="text-xs text-muted-foreground">
+                        💡 <span className="font-medium text-foreground">Tip:</span> You can contribute to debates by typing or using voice input. Click the microphone button to speak your thoughts!
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
             </Card>
           </TabsContent>
 
@@ -1371,6 +1615,61 @@ Provide a focused, insightful response (2-3 sentences) from your expert perspect
                         </div>
                       </motion.div>
                     )}
+                  </div>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-border">
+                  <h4 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                    <Microphone size={20} weight="duotone" className="text-accent" />
+                    Speech-to-Text Settings
+                  </h4>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-accent/10 rounded-lg border border-accent/30">
+                      <div className="flex items-start gap-3">
+                        <Microphone size={20} weight="duotone" className="text-accent mt-0.5" />
+                        <div>
+                          <h5 className="text-sm font-medium text-foreground mb-1">
+                            Voice Input Available
+                          </h5>
+                          <p className="text-xs text-muted-foreground mb-2">
+                            Participate in debates using your voice. Click the microphone button to start recording your contribution.
+                          </p>
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            <Badge variant="outline" className="text-xs border-accent/30 text-accent">
+                              Real-time transcription
+                            </Badge>
+                            <Badge variant="outline" className="text-xs border-accent/30 text-accent">
+                              Continuous listening
+                            </Badge>
+                            <Badge variant="outline" className="text-xs border-accent/30 text-accent">
+                              Auto-pause when speaking
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {typeof window !== 'undefined' && !(window as any).SpeechRecognition && !(window as any).webkitSpeechRecognition && (
+                      <div className="p-4 bg-destructive/10 rounded-lg border border-destructive/30">
+                        <div className="flex items-start gap-3">
+                          <MicrophoneSlash size={20} weight="duotone" className="text-destructive mt-0.5" />
+                          <div>
+                            <h5 className="text-sm font-medium text-foreground mb-1">
+                              Speech Recognition Not Available
+                            </h5>
+                            <p className="text-xs text-muted-foreground">
+                              Your browser doesn't support speech recognition. Please use a modern browser like Chrome, Edge, or Safari to enable voice input.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="p-3 bg-muted/30 rounded-lg border border-border">
+                      <p className="text-xs text-muted-foreground">
+                        <span className="font-medium text-foreground">How to use:</span> Click the microphone button in the debate view, speak clearly, and your words will be transcribed in real-time. Click "Stop Recording" when finished, then "Submit" to add your contribution to the debate.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
